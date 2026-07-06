@@ -254,6 +254,137 @@
       ]
     },
     {
+      "id": "source-code-oob-audit",
+      "name": "Source Code OOB Audit Workflow",
+      "status": "implemented",
+      "aliases": [
+        "oob",
+        "out-of-bounds",
+        "oob-read",
+        "oob-write",
+        "bounds-audit",
+        "buffer-overflow",
+        "buffer-overread",
+        "source-code-out-of-bounds"
+      ],
+      "guide": "skills/cyberflow/references/workflows/source-code-oob-audit.md",
+      "purpose": "Focused source code workflow for authorized out-of-bounds read and write audits, combining bounds recon, range modeling, static and dynamic OOB analysis, sanitizer-backed fuzzing, variant ledgers, and safe proofing.",
+      "ledgers": [
+        {
+          "id": "bounds-symbols",
+          "name": "Bounds Symbol Ledger",
+          "item_type": "symbol",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks production symbols that parse, copy, index, allocate, resize, slice, serialize, deserialize, validate ranges, or call memory and string APIs."
+        },
+        {
+          "id": "buffer-objects",
+          "name": "Buffer Object Ledger",
+          "item_type": "buffer",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks arrays, spans, slices, strings, vectors, packet buffers, output buffers, image planes, flexible arrays, ring buffers, arenas, and FFI buffers with their extent rules."
+        },
+        {
+          "id": "range-flows",
+          "name": "Range Flow Ledger",
+          "item_type": "flow",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks source-to-sink paths through index, offset, length, capacity, arithmetic, cast, range check, and final memory access."
+        },
+        {
+          "id": "oob-candidates",
+          "name": "OOB Candidate Ledger",
+          "item_type": "candidate",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks active OOB hypotheses with affected buffer, attacker-controlled source, bounds invariant, memory access sink, read/write classification, confidence, evidence, and proof plan."
+        },
+        {
+          "id": "oob-variants",
+          "name": "OOB Variant Ledger",
+          "item_type": "variant",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks sibling and incomplete-fix hypotheses derived from OOB candidates, buffer families, range-flow patterns, and bug history."
+        }
+      ],
+      "phases": [
+        {
+          "id": "oob-recon",
+          "name": "OOB Recon",
+          "goal": "Map source scope, runtime/language mix, build and sanitizer feasibility, buffer families, extent sources, memory-access sinks, history, and initial bounds ledgers.",
+          "exit_gate": [
+            "Production source, non-production exclusions, runtime constraints, sanitizer/fuzzer feasibility, and proof limits are explicit.",
+            "Buffers, extents, indexes, offsets, lengths, capacities, memory/string APIs, parser surfaces, copy paths, and FFI boundaries are mapped.",
+            "Prior OOB read/write, buffer overflow, overread, parser crash, fuzzing, sanitizer, integer overflow, and bounds-hardening history is summarized where available.",
+            "Bounds symbol and buffer object ledgers are seeded; range-flow, OOB candidate, and OOB variant ledgers exist."
+          ]
+        },
+        {
+          "id": "bounds-modeling",
+          "name": "Bounds Modeling",
+          "goal": "Model buffer extents, index and length transformations, range checks, arithmetic, casts, attacker-controlled inputs, memory sinks, and core bounds invariants.",
+          "exit_gate": [
+            "High-risk buffer families have allocation size, element count, capacity, logical length, unit, sentinel, stride, and invariant owner recorded.",
+            "Range-flow items represent auditable source, transform, check, and memory-access paths.",
+            "Attacker-controlled sources that can influence indexes, offsets, lengths, or counts are linked to memory-access sinks and security invariants.",
+            "Ledger priorities are assigned from attacker influence, write severity, read disclosure risk, parser exposure, history, arithmetic complexity, and test gaps."
+          ]
+        },
+        {
+          "id": "oob-analysis",
+          "name": "OOB Analysis",
+          "goal": "Audit bounds paths through static review, static tooling, sanitizer-backed execution, fuzzing, and targeted tests while tracking candidates honestly.",
+          "exit_gate": [
+            "Prioritized symbols, buffers, and range flows have considered relevant references, sources, transformations, checks, memory sinks, guards, tests, and history.",
+            "Static-analysis leads, manual traces, sanitizer results, fuzz findings, mitigations, and negative evidence are recorded.",
+            "Viable OOB hypotheses are represented in the OOB candidate ledger with affected buffer, source, invariant, memory access, read/write classification, confidence, and proofing requirements.",
+            "Rejected or blocked paths include enough evidence to avoid repeating the same analysis."
+          ]
+        },
+        {
+          "id": "oob-variant-audit",
+          "name": "OOB Variant Audit",
+          "goal": "Turn credible OOB candidates, buffer families, range-flow patterns, and history into sibling variant hypotheses and audit them to disposition.",
+          "exit_gate": [
+            "Candidate-derived variant space is captured in the OOB variant ledger.",
+            "Each audited variant considers relevant references, sources, transformations, checks, memory sinks, branch or platform context, guards, tests, and history.",
+            "Variant items are marked partial or complete with disposition, evidence, negative evidence, blockers, and proof plan or closure rationale.",
+            "Promising variants are promoted to primitive or chain records only after the range path, read/write classification, and affected boundary are clear."
+          ]
+        },
+        {
+          "id": "oob-proofing",
+          "name": "OOB Proofing",
+          "goal": "Verify OOB primitives through static proof packets or sanitizer-backed reproducers and verify chains through safe end-to-end PoVs inside authorization.",
+          "exit_gate": [
+            "Primitive claims have source traces, static analysis, sanitizer logs, minimized repro inputs, harnesses, or tests that verify source-to-access bounds failure.",
+            "Chain claims have safe end-to-end PoVs or fixtures with setup, inputs, commands, expected output, cleanup, and fixed-or-guarded behavior comparison.",
+            "Proofing avoids overwrite targeting, memory disclosure amplification, bypass work, control-flow work, and reliability engineering unless separately authorized.",
+            "Ledgers are reconciled with final states, evidence links, rejected variants, unresolved risk, and exact handoff next actions."
+          ]
+        }
+      ]
+    },
+    {
       "id": "source-code-audit-patch",
       "name": "Source Code Audit Patch Workflow",
       "status": "implemented",

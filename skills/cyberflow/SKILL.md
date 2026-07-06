@@ -1,6 +1,6 @@
 ---
 name: cyberflow
-description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, focused source code use-after-free (UAF) and lifetime/ownership audits, source code patch-diffing, bug-precedent analysis, ledger-based bug variant audits from history such as git, deep binary decompilation with pyghidra or IPSW, binary patch diffing with Ghidra or IPSW, dynamic custom workflows when general and targeted workflows are incompatible, agentic symbol recovery and renaming, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
+description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, focused source code use-after-free (UAF) and lifetime/ownership audits, focused source code out-of-bounds (OOB) read/write and bounds audits, source code patch-diffing, bug-precedent analysis, ledger-based bug variant audits from history such as git, deep binary decompilation with pyghidra or IPSW, binary patch diffing with Ghidra or IPSW, dynamic custom workflows when general and targeted workflows are incompatible, agentic symbol recovery and renaming, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
 ---
 
 # Cyberflow
@@ -20,6 +20,7 @@ Use Cyberflow to keep authorized cyber research aligned across long Codex turns.
 - **General workflow**: Use by default for broad or uncertain targets. Read `references/workflows/general.md`.
 - **Source code audit deep workflow**: Use for deep production source audits with architecture recon, source/sink modeling, bug and patch history, symbol-ledger tracking, vulnerability analysis, static primitive proofing, and end-to-end chain PoVs. Read `references/workflows/source-code-audit-deep.md`.
 - **Source code UAF audit workflow**: Use for focused source audits targeting use-after-free, lifetime, ownership-transfer, refcount, callback-after-destroy, iterator invalidation, async/concurrency lifetime, or unsafe/FFI lifetime bugs. Read `references/workflows/source-code-uaf-audit.md`.
+- **Source code OOB audit workflow**: Use for focused source audits targeting out-of-bounds reads/writes, buffer overflows/overreads, bounds checks, range modeling, index/offset/length arithmetic, parser/copy paths, or FFI buffer-size bugs. Read `references/workflows/source-code-oob-audit.md`.
 - **Source code audit patch workflow**: Use when source history such as Git is available and the task is to inspect patch history, public CVEs/disclosures, previously fixed bugs, problematic modules, incomplete fixes, bug variants, and bug precedent. Read `references/workflows/source-code-audit-patch.md`.
 - **Binary decompile workflow**: Use when the task starts from a target binary, firmware image, app bundle, library, or executable set and the goal is readable decompiled source through pyghidra or IPSW-oriented tooling plus agentic symbol recovery. Read `references/workflows/binary-decompile.md`.
 - **Binary patch diff workflow**: Use when vulnerable/fixed binaries or firmware versions are available and the task is to compare patches with Ghidra or IPSW-oriented tooling, understand binary-level bug fixes, and maintain a bug variant hunting ledger. Read `references/workflows/binary-patch-diff.md`.
@@ -74,6 +75,18 @@ Use `references/workflows/source-code-uaf-audit.md` when the task is a focused s
 - Safe proofing through static proof packets, sanitizer logs, minimized reproducers, tests, or authorized end-to-end PoVs without exploit-development drift.
 
 For UAF ledgers, completion means the relevant references, lifetime paths, sources, invalidators, stale-use sinks, guards, tests, and evidence have been considered, not merely that no crash was observed.
+
+## Source Code OOB Audit Workflow
+
+Use `references/workflows/source-code-oob-audit.md` when the task is a focused source code audit for out-of-bounds reads or writes. This workflow adds:
+
+- OOB-specific recon of language/runtime mix, buffer families, extent sources, memory-access sinks, parser and copy paths, sanitizer support, fuzzing support, and bounds bug history.
+- Bounds and range modeling for buffers, indexes, offsets, lengths, capacities, arithmetic, casts, range checks, and memory-access invariants.
+- Default ledgers for `bounds-symbols`, `buffer-objects`, `range-flows`, `oob-candidates`, and active `oob-variants`.
+- Hybrid analysis through manual source review, static queries, sanitizer-backed execution, fuzzing, and targeted boundary tests where appropriate.
+- Safe proofing through static proof packets, sanitizer logs, minimized reproducers, tests, or authorized end-to-end PoVs without exploit-development drift.
+
+For OOB ledgers, completion means relevant references, range paths, sources, transformations, checks, memory sinks, guards, tests, and evidence have been considered, not merely that no crash was observed.
 
 ## Source Code Patch Workflow
 
