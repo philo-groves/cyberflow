@@ -10,6 +10,9 @@ Use Cyberflow to keep authorized cyber research aligned across long Codex turns.
 ## Operating Rules
 
 - Confirm authorized scope, proof limits, and excluded actions before active testing or proofing.
+- TAC workflows are expected to support deep vulnerability validation. Do not stop at shallow evidence when the authorized scope allows stronger proof.
+- Prefer controlled proof environments: VMs, containers, emulators, disposable devices, local fixtures, synthetic tenants, and test accounts with snapshot/restore or cleanup paths.
+- Get explicit approval and record a `decision` or `blocker` before actions likely to cause persistent host changes, data loss, service disruption, credential or account impact, cross-tenant effects, or effects on real users or real accounts.
 - Keep `SKILL.md` lean. Load workflow-specific detail from the referenced workflow guide after selecting a workflow.
 - Prefer a workspace flow packet under `tmp/cyberflow/<case-id>/` when the task will span phases or turns.
 - Keep claims tied to evidence, negative evidence, or explicit assumptions.
@@ -60,7 +63,7 @@ Use `references/workflows/source-code-audit-deep.md` when the task is a deep aud
 - Source threat modeling of attacker-controlled sources, security-sensitive sinks, sanitizers, policy checks, and invariants.
 - A required `production-symbols` ledger for non-test, non-example symbols.
 - Per-symbol states: `untouched`, `partial`, and `complete`.
-- Primitive proofing through static analysis and chain proofing through safe end-to-end PoVs.
+- Primitive proofing through static analysis and chain proofing through controlled end-to-end PoVs.
 
 For the symbol ledger, only mark a symbol `complete` after all known references and relevant sources/sinks have been considered and evidence or residual risk is recorded.
 
@@ -72,7 +75,7 @@ Use `references/workflows/source-code-uaf-audit.md` when the task is a focused s
 - Lifetime and ownership modeling for object families, acquire/borrow/transfer/release/use paths, attacker-controlled ordering, and security invariants.
 - Default ledgers for `lifetime-symbols`, `lifetime-objects`, `ownership-flows`, `uaf-candidates`, and active `uaf-variants`.
 - Hybrid analysis through manual source review, static queries, sanitizer-backed execution, fuzzing, and race or async stress testing where appropriate.
-- Safe proofing through static proof packets, sanitizer logs, minimized reproducers, tests, or authorized end-to-end PoVs without exploit-development drift.
+- Controlled proofing through static proof packets, sanitizer logs, minimized reproducers, tests, or authorized end-to-end PoVs with side effects contained.
 
 For UAF ledgers, completion means the relevant references, lifetime paths, sources, invalidators, stale-use sinks, guards, tests, and evidence have been considered, not merely that no crash was observed.
 
@@ -84,7 +87,7 @@ Use `references/workflows/source-code-oob-audit.md` when the task is a focused s
 - Bounds and range modeling for buffers, indexes, offsets, lengths, capacities, arithmetic, casts, range checks, and memory-access invariants.
 - Default ledgers for `bounds-symbols`, `buffer-objects`, `range-flows`, `oob-candidates`, and active `oob-variants`.
 - Hybrid analysis through manual source review, static queries, sanitizer-backed execution, fuzzing, and targeted boundary tests where appropriate.
-- Safe proofing through static proof packets, sanitizer logs, minimized reproducers, tests, or authorized end-to-end PoVs without exploit-development drift.
+- Controlled proofing through static proof packets, sanitizer logs, minimized reproducers, tests, or authorized end-to-end PoVs with side effects contained.
 
 For OOB ledgers, completion means relevant references, range paths, sources, transformations, checks, memory sinks, guards, tests, and evidence have been considered, not merely that no crash was observed.
 
@@ -97,7 +100,7 @@ Use `references/workflows/source-code-audit-patch.md` when code history is avail
 - Default ledgers for `patch-commits`, `disclosures`, `problematic-modules`, and active `bug-variants`.
 - Root-cause patch diff analysis that compares pre-patch and post-patch behavior, references, sources, sinks, tests, and sibling variants.
 - Active variant auditing that drives each `bug-variants` item to a disposition and proofing plan or rejection rationale.
-- Primitive proofing through static analysis and chain proofing through safe version-differential PoVs.
+- Primitive proofing through static analysis and chain proofing through controlled version-differential PoVs.
 
 When public disclosure data is used, record URLs, publication dates, affected versions, fixed versions, and confidence in the disclosure-to-commit correlation.
 
@@ -141,6 +144,6 @@ Use ledgers only when coverage matters. Simple linear work can use records and p
 
 - Keep updates concise enough for another Codex turn to resume quickly.
 - Split unproven behavior into hypotheses, verified primitive behavior, and chain claims.
-- Use `blocker` records for scope uncertainty, unsafe proof paths, missing credentials, missing environments, or unresolved assumptions.
+- Use `blocker` records for scope uncertainty, uncontrolled proof paths, missing credentials, missing environments, or unresolved assumptions.
 - Use `decision` records when parking a path, choosing a proof strategy, or narrowing the workflow.
 - End handoffs with current phase, gate status, top hypotheses, strongest evidence, blockers, and next actions.

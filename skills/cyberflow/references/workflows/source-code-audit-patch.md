@@ -5,6 +5,8 @@ Use this guide when source history is available, such as a Git repository, relea
 ## Operating Rules
 
 - Work only within authorized source, history, and proofing scope.
+- Do not stop at shallow evidence when scope permits a stronger proof. Prefer controlled vulnerable versions, local fixtures, synthetic reproductions, containers, VMs, emulators, disposable devices, or test accounts.
+- Get explicit approval before proof actions likely to cause persistent host changes, data loss, service disruption, credential or account impact, cross-tenant effects, or effects on real users or real accounts.
 - Prefer local repository history first. Use public CVEs, advisories, release notes, issues, and disclosures when available, and record source URLs, dates, affected versions, and confidence.
 - Treat disclosure-to-commit correlation as evidence that can be weak, partial, or wrong. Record uncertainty rather than forcing a match.
 - Analyze both sides of a patch: the vulnerable pre-patch behavior and the fixed post-patch invariant.
@@ -104,7 +106,7 @@ For each variant:
 - Search for the old vulnerable pattern, incomplete guard, missed source, missed sink, missing backport, incompatible branch, duplicated helper, or bypass of the new mitigation.
 - Inspect relevant callers, callees, tests, feature flags, platform branches, compatibility modes, generated code, and release branches.
 - Record positive evidence and negative evidence. A rejected variant can be `complete` when the relevant references and source/sink paths have been covered.
-- Promote promising variants into `primitive` or `chain` records with confidence, proof obligations, affected versions, and safe proofing plan.
+- Promote promising variants into `primitive` or `chain` records with confidence, proof obligations, affected versions, and controlled proofing plan.
 
 Variant ledger states:
 
@@ -120,7 +122,7 @@ Exit gate:
 
 ## Phase 5: Patch Proofing
 
-Goal: verify inferred bugs and variants safely.
+Goal: verify inferred bugs and variants with controlled, reproducible proof.
 
 For primitives:
 
@@ -129,13 +131,14 @@ For primitives:
 
 For chains:
 
-- Build safe end-to-end PoVs against authorized vulnerable versions, local fixtures, or synthetic reproductions.
+- Build controlled end-to-end PoVs against authorized vulnerable versions, local fixtures, or synthetic reproductions.
 - Include version checkout, setup, inputs, exact commands, expected vulnerable output, expected fixed output, cleanup, and false-positive checks.
 - If historical versions cannot be built or executed, produce a static proof packet and record what remains unproven.
 
 Exit gate:
 
 - Primitive and chain claims have proof artifacts or explicit limitations.
+- Proof actions that may affect host systems, production services, real accounts, shared environments, persistent state, or real users have explicit approval recorded.
 - Disclosure and affected-version claims are supported by source links, tags, commit evidence, or clearly marked uncertainty.
 - Follow-on deep audit targets are recorded, especially problematic modules and unresolved variants.
 

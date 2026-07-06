@@ -5,6 +5,8 @@ Use this guide for deep authorized source code audits. The workflow is for produ
 ## Operating Rules
 
 - Work from authorized source, build, test, and runtime scope. Do not assume production proof actions are allowed.
+- Do not stop at shallow evidence when scope permits a stronger proof. Prefer controlled environments that let the audit demonstrate real impact.
+- Get explicit approval before proof actions likely to cause persistent host changes, data loss, service disruption, credential or account impact, cross-tenant effects, or effects on real users or real accounts.
 - Separate production code from test code, examples, fixtures, generated code, vendored dependencies, and tooling.
 - Treat the production symbol ledger as required state. If a symbol is production and in scope, it should appear in the ledger.
 - Mark symbols `untouched`, `partial`, or `complete` only. Use `partial` when any references, reachable sources, relevant sinks, call paths, or mitigations remain unreviewed.
@@ -100,13 +102,14 @@ For primitives:
 
 For chains:
 
-- Build a safe end-to-end PoV executable, test harness, script, command sequence, or integration test that demonstrates the impact inside authorization.
+- Build a controlled end-to-end PoV executable, test harness, script, command sequence, or integration test that demonstrates the impact inside authorization.
 - Include setup, dependencies, fixture data, inputs, exact command, expected output, cleanup, and false-positive checks.
-- Prefer local or controlled test targets. If live proofing is unsafe or unauthorized, produce a static proof packet and record the limitation.
+- Prefer local or controlled test targets. If live proofing would affect host systems, production services, real accounts, or shared environments, get explicit approval or produce a static proof packet and record the limitation.
 
 Exit gate:
 
 - Primitive and chain claims have proof artifacts or clearly marked limitations.
+- Proof actions that may affect host systems, production services, real accounts, shared environments, persistent state, or real users have explicit approval recorded.
 - Ledger symbols involved in proofs are updated with evidence, proof references, and final state.
 
 ## Symbol Ledger Shape

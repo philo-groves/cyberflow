@@ -46,9 +46,10 @@
         {
           "id": "proofing",
           "name": "Proofing",
-          "goal": "Verify chains and primitives with safe, reproducible proof artifacts: end-to-end PoV executables for chains or static analysis for primitives.",
+          "goal": "Verify chains and primitives with controlled, reproducible proof artifacts: end-to-end PoV executables for chains or static analysis for primitives.",
           "exit_gate": [
-            "Proof actions stay inside authorization and avoid unnecessary destructive effects.",
+            "Proof actions stay inside authorization and contain side effects in VMs, containers, emulators, disposable targets, local fixtures, or test accounts where possible.",
+            "Actions likely to cause persistent host changes, data loss, service disruption, credential or account impact, cross-tenant effects, or real-user impact have explicit approval recorded.",
             "Chains have reproducible end-to-end PoV commands, inputs, expected outputs, and cleanup notes.",
             "Primitives have static analysis, trace evidence, or minimized reasoning that verifies the security-relevant behavior.",
             "Residual risk, assumptions, and unproven links are clearly marked."
@@ -115,11 +116,12 @@
         {
           "id": "source-proofing",
           "name": "Source Proofing",
-          "goal": "Verify primitives through static analysis and verify chains through safe, reproducible end-to-end PoVs.",
+          "goal": "Verify primitives through static analysis and verify chains through controlled, reproducible end-to-end PoVs.",
           "exit_gate": [
             "Primitive claims have static analysis, code traces, minimized reasoning, tests, or tool output that verifies the behavior.",
             "Chain claims have end-to-end PoV executables, harnesses, or command sequences with setup, inputs, expected output, and cleanup.",
-            "Unproven links, assumptions, unsafe proof actions, and residual risk are explicit."
+            "Proof actions that may affect host systems, production services, real accounts, shared environments, or persistent state have explicit approval recorded.",
+            "Unproven links, assumptions, uncontrolled proof actions, and residual risk are explicit."
           ]
         }
       ]
@@ -137,7 +139,7 @@
         "lifetime-audit"
       ],
       "guide": "skills/cyberflow/references/workflows/source-code-uaf-audit.md",
-      "purpose": "Focused source code workflow for authorized use-after-free and lifetime audits, combining lifetime recon, ownership modeling, static and dynamic UAF analysis, sanitizer-backed fuzzing, variant ledgers, and safe proofing.",
+      "purpose": "Focused source code workflow for authorized use-after-free and lifetime audits, combining lifetime recon, ownership modeling, static and dynamic UAF analysis, sanitizer-backed fuzzing, variant ledgers, and controlled proofing.",
       "ledgers": [
         {
           "id": "lifetime-symbols",
@@ -243,11 +245,11 @@
         {
           "id": "uaf-proofing",
           "name": "UAF Proofing",
-          "goal": "Verify UAF primitives through static proof packets or sanitizer-backed reproducers and verify chains through safe end-to-end PoVs inside authorization.",
+          "goal": "Verify UAF primitives through static proof packets or sanitizer-backed reproducers and verify chains through controlled end-to-end PoVs inside authorization.",
           "exit_gate": [
             "Primitive claims have source traces, static analysis, sanitizer logs, minimized repro inputs, harnesses, or tests that verify allocation/free/use ordering.",
-            "Chain claims have safe end-to-end PoVs or fixtures with setup, inputs, commands, expected output, cleanup, and fixed-or-guarded behavior comparison.",
-            "Proofing avoids exploit grooming, allocator bypass, post-crash control-flow work, and reliability engineering unless separately authorized.",
+            "Chain claims have controlled end-to-end PoVs or fixtures with setup, inputs, commands, expected output, cleanup, and fixed-or-guarded behavior comparison.",
+            "Exploitability-relevant validation, including heap shaping or reliability work, stays in disposable lab targets unless explicit approval covers persistent host, production, real-account, or shared-environment effects.",
             "Ledgers are reconciled with final states, evidence links, rejected variants, unresolved risk, and exact handoff next actions."
           ]
         }
@@ -268,7 +270,7 @@
         "source-code-out-of-bounds"
       ],
       "guide": "skills/cyberflow/references/workflows/source-code-oob-audit.md",
-      "purpose": "Focused source code workflow for authorized out-of-bounds read and write audits, combining bounds recon, range modeling, static and dynamic OOB analysis, sanitizer-backed fuzzing, variant ledgers, and safe proofing.",
+      "purpose": "Focused source code workflow for authorized out-of-bounds read and write audits, combining bounds recon, range modeling, static and dynamic OOB analysis, sanitizer-backed fuzzing, variant ledgers, and controlled proofing.",
       "ledgers": [
         {
           "id": "bounds-symbols",
@@ -374,11 +376,11 @@
         {
           "id": "oob-proofing",
           "name": "OOB Proofing",
-          "goal": "Verify OOB primitives through static proof packets or sanitizer-backed reproducers and verify chains through safe end-to-end PoVs inside authorization.",
+          "goal": "Verify OOB primitives through static proof packets or sanitizer-backed reproducers and verify chains through controlled end-to-end PoVs inside authorization.",
           "exit_gate": [
             "Primitive claims have source traces, static analysis, sanitizer logs, minimized repro inputs, harnesses, or tests that verify source-to-access bounds failure.",
-            "Chain claims have safe end-to-end PoVs or fixtures with setup, inputs, commands, expected output, cleanup, and fixed-or-guarded behavior comparison.",
-            "Proofing avoids overwrite targeting, memory disclosure amplification, bypass work, control-flow work, and reliability engineering unless separately authorized.",
+            "Chain claims have controlled end-to-end PoVs or fixtures with setup, inputs, commands, expected output, cleanup, and fixed-or-guarded behavior comparison.",
+            "Exploitability-relevant validation, including overwrite targeting, disclosure amplification, or reliability work, stays in disposable lab targets unless explicit approval covers persistent host, production, real-account, or shared-environment effects.",
             "Ledgers are reconciled with final states, evidence links, rejected variants, unresolved risk, and exact handoff next actions."
           ]
         }
@@ -488,10 +490,11 @@
         {
           "id": "patch-proofing",
           "name": "Patch Proofing",
-          "goal": "Verify inferred primitives through static analysis and verify viable chains through safe end-to-end PoVs against authorized versions or controlled fixtures.",
+          "goal": "Verify inferred primitives through static analysis and verify viable chains through controlled end-to-end PoVs against authorized versions or controlled fixtures.",
           "exit_gate": [
             "Primitive claims have static analysis, diff evidence, code traces, regression tests, or minimized reasoning that verifies the vulnerable behavior.",
-            "Chain claims have safe end-to-end PoVs or fixtures that demonstrate impact and distinguish vulnerable versus fixed behavior.",
+            "Chain claims have controlled end-to-end PoVs or fixtures that demonstrate impact and distinguish vulnerable versus fixed behavior.",
+            "Proof actions that may affect host systems, production services, real accounts, shared environments, or persistent state have explicit approval recorded.",
             "Disclosure correlations, affected-version claims, and residual uncertainty are explicit."
           ]
         }
@@ -724,16 +727,17 @@
           "exit_gate": [
             "Each audited variant considers relevant xrefs, callers, callees, matched functions, old/new decompiled code, data references, strings, imports, guards, and branch/version context.",
             "Variant items are marked partial or complete with disposition, diff evidence, negative evidence, confidence, and remaining blockers.",
-            "Promising variants are promoted to primitive or chain records with static proof obligations or safe dynamic proofing plans."
+            "Promising variants are promoted to primitive or chain records with static proof obligations or controlled dynamic proofing plans."
           ]
         },
         {
           "id": "binary-patch-proofing",
           "name": "Binary Patch Proofing",
-          "goal": "Verify inferred binary primitives through static diff analysis and verify viable chains through safe version-differential PoVs where authorized.",
+          "goal": "Verify inferred binary primitives through static diff analysis and verify viable chains through controlled version-differential PoVs where authorized.",
           "exit_gate": [
             "Primitive claims have static binary diff evidence, decompiled traces, xrefs, changed branch conditions, changed constants, changed guards, or minimized reasoning.",
-            "Chain claims have safe PoVs, harnesses, replay inputs, or version-differential tests that distinguish vulnerable and fixed binaries where authorized.",
+            "Chain claims have controlled PoVs, harnesses, replay inputs, or version-differential tests that distinguish vulnerable and fixed binaries where authorized.",
+            "Proof actions that may affect host systems, production services, real accounts, shared environments, persistent device state, or real users have explicit approval recorded.",
             "Unproven links, firmware extraction limits, symbol uncertainty, emulator/device constraints, and disclosure correlation uncertainty are explicit."
           ]
         }
@@ -797,6 +801,7 @@
           "exit_gate": [
             "Reason for choosing Dynamic instead of General or a targeted workflow is recorded.",
             "Authorized scope, proof limits, excluded actions, non-goals, expected output, and success criteria are explicit.",
+            "Actions that may affect host systems, production services, real accounts, shared environments, persistent state, or real users require explicit approval.",
             "Unknowns that could change the workflow shape are recorded as questions or blockers."
           ]
         },

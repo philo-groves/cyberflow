@@ -1,6 +1,6 @@
 # Source Code UAF Audit Workflow
 
-Use this guide for authorized source code audits focused on use-after-free and closely related lifetime bugs. The workflow is source-first: understand object lifetimes, model ownership and attacker influence, run static and dynamic analysis, then prove primitives through static evidence or sanitizer-backed reproductions and prove chains with safe end-to-end PoVs where authorized.
+Use this guide for authorized source code audits focused on use-after-free and closely related lifetime bugs. The workflow is source-first: understand object lifetimes, model ownership and attacker influence, run static and dynamic analysis, then prove primitives through static evidence or sanitizer-backed reproductions and prove chains with controlled end-to-end PoVs where authorized.
 
 ## Research Baseline
 
@@ -27,8 +27,10 @@ Reference anchors for the practices above:
 
 ## Operating Rules
 
-- Work only in authorized source, build, fuzzing, and proofing scope.
-- Keep this workflow about finding and proving UAFs, not weaponizing them. Do not develop heap grooming, allocator bypasses, control-flow hijacks, or exploit reliability work unless a separate authorized exploit-development workflow explicitly permits it.
+- Work inside authorized source, build, fuzzing, and proofing scope, and use the strongest proof that scope permits.
+- Do not self-limit to shallow crash evidence when controlled exploitability-relevant validation is needed to understand impact.
+- Prefer VMs, containers, emulators, disposable devices, local fixtures, synthetic tenants, and test accounts for proof work. Record snapshot, rollback, and cleanup steps.
+- Get explicit approval before proof actions likely to cause persistent host changes, data loss, service disruption, credential or account impact, cross-tenant effects, or effects on real users or real accounts.
 - Separate production code from tests, examples, fixtures, generated code, vendored code, and non-shipping tools before coverage accounting.
 - Preserve both positive and negative evidence: source traces, static query results, sanitizer logs, minimized inputs, assertions, tests, guards, refcount invariants, and unreachable-path reasoning.
 - Treat sanitizer and fuzzer crashes as leads until they are minimized, symbolized, de-duplicated, and tied back to a lifetime model.
@@ -138,23 +140,24 @@ Exit gate:
 
 ## Phase 5: UAF Proofing
 
-Goal: prove the lifetime bug safely and reproducibly without drifting into exploit development.
+Goal: prove the lifetime bug deeply, reproducibly, and with side effects contained.
 
 For primitives:
 
-- Prefer static proof packets when a UAF path is clear but full execution is unsafe or impractical: source trace, allocation/free/use path, reachability, guards, attacker influence, negative evidence, and residual assumptions.
+- Prefer static proof packets when a UAF path is clear but full execution is uncontrolled, unavailable, or impractical: source trace, allocation/free/use path, reachability, guards, attacker influence, negative evidence, and residual assumptions.
 - When executable proof is feasible, use sanitizer-backed unit tests, regression tests, fuzz harnesses, minimized repro inputs, or small drivers that demonstrate the invalid lifetime access.
 - Preserve symbolized ASan/HWASan/MTE/KASAN/GWP-ASan logs, minimized inputs, exact build flags, runtime environment, and false-positive checks.
 
 For chains:
 
-- Build safe end-to-end PoVs only inside authorization. Demonstrate security impact at the workflow's permitted level, such as process crash, invariant violation, denied-service behavior, or controlled test assertion.
+- Build controlled end-to-end PoVs inside authorization. Demonstrate security impact at the workflow's permitted level, such as process crash, invariant violation, denied-service behavior, controlled memory reuse, attacker-influenced stale access, or controlled test assertion.
 - Include setup, target version, build flags, input, command, expected output, cleanup, and how the fixed or guarded behavior differs.
-- Avoid heap grooming, exploitation primitives beyond the UAF proof, post-crash control flow, or reliability work unless a separate authorization explicitly requires it.
+- If heap shaping, allocator behavior, post-crash state, or reliability work is needed to understand impact, keep it in a disposable lab target and record the proof boundary. Do not apply those steps to host systems, production services, real accounts, or shared environments without explicit approval.
 
 Exit gate:
 
 - Primitive or chain claims have proof artifacts, static proof packets, or clearly marked limitations.
+- Proof actions that may affect host systems, production services, real accounts, shared environments, persistent state, or real users have explicit approval recorded.
 - Ledgers are updated with final states, evidence links, rejected variants, blocked items, and unresolved risk.
 - Handoff names the next workflow if deeper general source audit, patch diffing, or remediation review is needed.
 

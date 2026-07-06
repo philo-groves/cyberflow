@@ -11,6 +11,8 @@ Use this guide when the General workflow and targeted workflows do not fit the t
 - If a ledger is used, define the item type and completion criteria before filling it.
 - Keep scope changes explicit. A scope change is a decision, not an implicit drift.
 - Avoid vulnerability claims unless the dynamic task explicitly includes vulnerability research and authorization covers that work.
+- When vulnerability proofing is in scope, do not stop at shallow evidence if a controlled stronger proof is feasible.
+- Get explicit approval before proof actions likely to cause persistent host changes, data loss, service disruption, credential or account impact, cross-tenant effects, or effects on real users or real accounts.
 
 ## Phase 1: Fit and Scope
 
@@ -27,7 +29,7 @@ Record:
 
 - Authorized scope and excluded actions.
 - Target assets, versions, environments, accounts, binaries, repositories, systems, or artifacts.
-- Proof limits and safety constraints.
+- Proof limits and side-effect constraints.
 - Success criteria and non-goals.
 - Questions or blockers that affect workflow design.
 
@@ -35,6 +37,7 @@ Exit gate:
 
 - The reason for Dynamic is explicit.
 - Scope, deliverable, non-goals, and success criteria are clear.
+- Approval requirements for persistent host, production, real-account, shared-environment, or real-user effects are clear.
 - Blocking unknowns are recorded.
 
 ## Phase 2: Phase and Ledger Design

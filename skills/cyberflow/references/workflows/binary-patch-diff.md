@@ -5,6 +5,8 @@ Use this guide when vulnerable and fixed binaries are available, or when firmwar
 ## Operating Rules
 
 - Work only on authorized binaries, firmware, devices, emulators, and proofing targets.
+- Do not stop at shallow static evidence when scope permits controlled dynamic proof. Prefer emulators, disposable devices, local harnesses, replay fixtures, containers, VMs, and test accounts.
+- Get explicit approval before proof actions likely to cause persistent host changes, device state changes that cannot be rolled back, data loss, service disruption, credential or account impact, cross-tenant effects, or effects on real users or real accounts.
 - Treat binary patch diffing as evidence-driven. Do not rely on release notes or symbol names alone.
 - Compare both sides of each patch: old and new instructions, decompiled code, control flow, data flow, constants, xrefs, imports, exports, strings, and related callers/callees.
 - Use Ghidra Version Tracking, Program Diff, decompiler exports, call graphs, and scripted analysis where practical.
@@ -111,7 +113,7 @@ Exit gate:
 
 ## Phase 5: Binary Patch Proofing
 
-Goal: verify binary-level claims safely.
+Goal: verify binary-level claims with controlled, reproducible proof.
 
 For primitives:
 
@@ -120,13 +122,14 @@ For primitives:
 
 For chains:
 
-- Build safe version-differential PoVs only where authorized: emulator/device harness, local replay input, file parser fixture, IPC harness, network harness, or app-level reproduction.
+- Build controlled version-differential PoVs where authorized: emulator/device harness, local replay input, file parser fixture, IPC harness, network harness, or app-level reproduction.
 - Include old/new binary versions, setup, inputs, commands, expected vulnerable behavior, expected fixed behavior, cleanup, and false-positive checks.
 - If dynamic proofing is unavailable, produce a static proof packet and record what remains unproven.
 
 Exit gate:
 
 - Primitive and chain claims have static or dynamic proof artifacts or explicit limitations.
+- Proof actions that may affect host systems, production services, real accounts, shared environments, persistent device state, or real users have explicit approval recorded.
 - Variant ledger items and relevant changed functions are updated with proof status.
 - Disclosure and affected-version claims are supported by binary hashes, versions, diff artifacts, or clearly marked uncertainty.
 

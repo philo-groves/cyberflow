@@ -6,6 +6,9 @@ Use this guide for the default Cyberflow workflow. It is intentionally broad: st
 
 - Work only inside the user's authorized scope and proof limits.
 - Treat the workflow as planning and tracking, not as a substitute for authorization, program rules, or disclosure policy.
+- Do not stop at shallow evidence when scope permits a stronger proof. Prefer controlled, reproducible PoVs that clarify real impact.
+- Prefer VMs, containers, emulators, disposable devices, local fixtures, synthetic tenants, and test accounts for proof work.
+- Get explicit approval before proof actions likely to cause persistent host changes, data loss, service disruption, credential or account impact, cross-tenant effects, or effects on real users or real accounts.
 - Keep every claim tied to evidence, negative evidence, or an explicit assumption.
 - Prefer compact phase updates over long narratives. The flow should help future Codex turns recover context quickly.
 - Record secrets only as redacted identifiers, claims, key IDs, timestamps, scopes, or hashes.
@@ -17,7 +20,7 @@ Goal: thoroughly understand the system before vulnerability reasoning hardens in
 
 Collect:
 
-- Scope, authorization, proof limits, program constraints, excluded targets, and safe testing boundaries.
+- Scope, authorization, proof limits, program constraints, excluded targets, and controlled testing boundaries.
 - User roles, service identities, trust zones, tenants, repositories, packages, deployment environments, and data classes.
 - Entry points: UI flows, APIs, RPC, CLIs, scheduled jobs, webhooks, parsers, file formats, network services, and privileged operations.
 - Control surfaces: authentication, authorization, validation, sandboxing, isolation, policy engines, audit logging, rate limits, and feature flags.
@@ -65,12 +68,12 @@ Exit gate:
 
 ## Phase 4: Proofing
 
-Goal: verify chains and primitives with safe, reproducible artifacts.
+Goal: verify chains and primitives with controlled, reproducible artifacts.
 
 For chains:
 
 - Build an end-to-end PoV executable, script, command sequence, or test harness that demonstrates the security impact inside authorization.
-- Include setup, inputs, exact command(s), expected output, cleanup, safety constraints, and how to distinguish success from false positives.
+- Include setup, inputs, exact command(s), expected output, cleanup, side-effect constraints, and how to distinguish success from false positives.
 - Prefer deterministic local, test, or controlled environments over production effects.
 
 For primitives:
@@ -81,7 +84,7 @@ For primitives:
 Exit gate:
 
 - The proof packet is reproducible, scoped, and evidence-backed.
-- Any unproven links, assumptions, environmental dependencies, or non-destructive limitations are explicit.
+- Any unproven links, assumptions, environmental dependencies, or side-effect limitations are explicit.
 
 ## Flow Records
 
@@ -96,7 +99,7 @@ Use these record kinds consistently across phases:
 - `evidence`: file, log, trace, request, transcript, screenshot, test result, or static finding.
 - `pov`: proof executable, harness, test, command sequence, or static proof packet.
 - `decision`: prioritization, parked path, rejected hypothesis, or scope choice.
-- `blocker`: missing access, unclear scope, unsafe proof action, missing environment, or unknown dependency.
+- `blocker`: missing access, unclear scope, uncontrolled proof action, missing environment, or unknown dependency.
 
 ## Handoff Shape
 
@@ -107,5 +110,5 @@ When pausing or handing off, produce a short report with:
 - Architecture and threat model summary.
 - Top hypotheses, primitives, chains, and confidence.
 - Evidence collected and evidence still needed.
-- Blockers and safety constraints.
+- Blockers and side-effect constraints.
 - Next actions for the next Codex turn.
