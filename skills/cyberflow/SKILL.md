@@ -29,3 +29,6 @@ description: Use Cyberloop to plan multi-phase cyber research workflows and rema
 
 ## Webapp BAC Audit Workflow
 
+
+## Dynamic Workflow
+
