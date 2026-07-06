@@ -7,7 +7,7 @@
   "license": "MIT",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
-  "description": "Lightweight cyber research workflow planning and phase tracking for Codex TAC members.",
+  "description": "Lightweight cyber research workflow planning, phase tracking, and audit ledgers for Codex TAC members.",
   "keywords": [
     "codex",
     "cyber",
@@ -16,12 +16,14 @@
     "workflow",
     "threat-modeling",
     "vulnerability-research",
-    "proof-of-vulnerability"
+    "proof-of-vulnerability",
+    "source-code-audit",
+    "symbol-ledger"
   ],
   "interface": {
     "displayName": "Cyberflow",
     "shortDescription": "Plan and track TAC cyber research flows.",
-    "longDescription": "Cyberflow provides a compact Codex skill and reusable MCP tools for planning, tracking, and reporting authorized cyber research workflows across recon, modeling, analysis, and proofing phases.",
+    "longDescription": "Cyberflow provides a compact Codex skill and reusable MCP tools for planning, tracking, ledger management, and reporting authorized cyber research workflows across recon, modeling, analysis, and proofing phases.",
     "developerName": "Philo Groves",
     "category": "Security",
     "capabilities": [

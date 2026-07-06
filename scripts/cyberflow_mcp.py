@@ -18,6 +18,7 @@ DEFAULT_STORAGE_DIR = "tmp/cyberflow"
 FLOW_SCHEMA = "cyberflow.flow.v1"
 PHASE_STATUSES = {"pending", "in_progress", "complete", "blocked", "skipped"}
 CONFIDENCE_VALUES = {"low", "medium", "high"}
+LEDGER_STATES = {"untouched", "partial", "complete"}
 KNOWN_RECORD_KINDS = {
     "scope",
     "architecture",
@@ -98,12 +99,23 @@ def phases_for(catalog: dict[str, Any], workflow: dict[str, Any]) -> list[dict[s
 
 def workflow_summary(workflow: dict[str, Any]) -> dict[str, Any]:
     phases = workflow.get("phases") or []
+    ledgers = workflow.get("ledgers") or []
     return {
         "id": workflow.get("id"),
         "name": workflow.get("name"),
         "status": workflow.get("status", "planned"),
         "purpose": workflow.get("purpose", ""),
         "guide": workflow.get("guide"),
+        "ledgers": [
+            {
+                "id": ledger.get("id"),
+                "name": ledger.get("name"),
+                "item_type": ledger.get("item_type"),
+                "states": ledger.get("states"),
+            }
+            for ledger in ledgers
+            if isinstance(ledger, dict)
+        ],
         "phases": [
             {"id": phase.get("id"), "name": phase.get("name")}
             for phase in phases
@@ -181,6 +193,22 @@ def make_phase_state(phase: dict[str, Any], status: str) -> dict[str, Any]:
     }
 
 
+def make_ledger_state(template: dict[str, Any]) -> dict[str, Any]:
+    ledger_id = str(template.get("id") or "ledger").strip()
+    states = listify(template.get("states")) or sorted(LEDGER_STATES)
+    created_at = now_utc()
+    return {
+        "id": ledger_id,
+        "name": str(template.get("name") or ledger_id).strip(),
+        "item_type": str(template.get("item_type") or "item").strip(),
+        "description": str(template.get("description") or "").strip(),
+        "states": states,
+        "items": {},
+        "created_at": created_at,
+        "updated_at": created_at,
+    }
+
+
 def phase_by_id(flow: dict[str, Any], phase_id: str) -> dict[str, Any]:
     for phase in flow.get("phases", []):
         if phase.get("id") == phase_id:
@@ -206,6 +234,34 @@ def load_flow(flow_path: Path) -> dict[str, Any]:
     if not isinstance(flow, dict) or flow.get("schema") != FLOW_SCHEMA:
         raise ToolFailure(f"Not a Cyberflow {FLOW_SCHEMA} file: {flow_path}")
     return flow
+
+
+def ledger_by_id(flow: dict[str, Any], ledger_id: str, *, create: bool = False, item_type: str = "item") -> dict[str, Any]:
+    ledgers = flow.setdefault("ledgers", {})
+    if not isinstance(ledgers, dict):
+        raise ToolFailure("Flow ledgers must be an object")
+    if ledger_id not in ledgers:
+        if not create:
+            raise ToolFailure(f"Ledger not found: {ledger_id}")
+        ledgers[ledger_id] = make_ledger_state(
+            {
+                "id": ledger_id,
+                "name": ledger_id,
+                "item_type": item_type,
+                "states": sorted(LEDGER_STATES),
+            }
+        )
+    ledger = ledgers[ledger_id]
+    if not isinstance(ledger, dict):
+        raise ToolFailure(f"Ledger must be an object: {ledger_id}")
+    ledger.setdefault("id", ledger_id)
+    ledger.setdefault("name", ledger_id)
+    ledger.setdefault("item_type", item_type)
+    ledger.setdefault("states", sorted(LEDGER_STATES))
+    ledger.setdefault("items", {})
+    if not isinstance(ledger["items"], dict):
+        raise ToolFailure(f"Ledger items must be an object: {ledger_id}")
+    return ledger
 
 
 def save_flow(flow: dict[str, Any], flow_path: Path) -> dict[str, str]:
@@ -286,7 +342,46 @@ def render_flow_markdown(flow: dict[str, Any]) -> str:
                 f"- `{record.get('kind')}` {record.get('title')} "
                 f"({record.get('phase_id') or 'flow'}): {record.get('summary', '')}"
             )
+    ledgers = flow.get("ledgers", {})
+    if isinstance(ledgers, dict) and ledgers:
+        lines.extend(["", "## Ledgers"])
+        for ledger_id, ledger in ledgers.items():
+            if not isinstance(ledger, dict):
+                continue
+            items = ledger.get("items", {})
+            counts = ledger_counts(ledger)
+            count_text = ", ".join(f"{state}: {count}" for state, count in counts.items())
+            lines.extend(["", f"### {ledger.get('name', ledger_id)} (`{ledger_id}`)", "", f"- Item type: `{ledger.get('item_type', 'item')}`", f"- Counts: {count_text or 'none'}"])
+            if isinstance(items, dict) and items:
+                for item in sorted(items.values(), key=lambda value: (str(value.get("state", "")), str(value.get("name", ""))))[:25]:
+                    lines.append(f"- `{item.get('state')}` {item.get('name')} - {item.get('summary', '')}")
     return "\n".join(lines).rstrip() + "\n"
+
+
+def ledger_counts(ledger: dict[str, Any]) -> dict[str, int]:
+    states = listify(ledger.get("states")) or sorted(LEDGER_STATES)
+    counts = {state: 0 for state in states}
+    items = ledger.get("items", {})
+    if not isinstance(items, dict):
+        return counts
+    for item in items.values():
+        state = str(item.get("state", "")).strip() if isinstance(item, dict) else ""
+        counts[state] = counts.get(state, 0) + 1
+    return counts
+
+
+def ledger_report_lines(flow: dict[str, Any]) -> list[str]:
+    ledgers = flow.get("ledgers", {})
+    if not isinstance(ledgers, dict) or not ledgers:
+        return ["- None recorded"]
+    lines: list[str] = []
+    for ledger_id, ledger in ledgers.items():
+        if not isinstance(ledger, dict):
+            continue
+        counts = ledger_counts(ledger)
+        count_text = ", ".join(f"{state}: {count}" for state, count in counts.items())
+        lines.append(f"- `{ledger_id}` ({ledger.get('item_type', 'item')}): {count_text or 'none'}")
+    return lines or ["- None recorded"]
 
 
 def render_report(flow: dict[str, Any], report_type: str) -> str:
@@ -322,6 +417,8 @@ def render_report(flow: dict[str, Any], report_type: str) -> str:
             lines.append(f"- {blocker}")
     else:
         lines.append("- None recorded")
+    lines.extend(["", "## Ledgers"])
+    lines.extend(ledger_report_lines(flow))
     lines.extend(["", "## Proofing Readiness"])
     lines.append(f"- Chains recorded: {len(chains)}")
     lines.append(f"- Primitives recorded: {len(primitives)}")
@@ -396,6 +493,14 @@ def tool_start(args: dict[str, Any]) -> dict[str, Any]:
         make_phase_state(phase, "in_progress" if index == 0 else "pending")
         for index, phase in enumerate(phases)
     ]
+    ledger_states = {
+        ledger["id"]: ledger
+        for ledger in [
+            make_ledger_state(template)
+            for template in workflow.get("ledgers", [])
+            if isinstance(template, dict)
+        ]
+    }
     created_at = now_utc()
     flow = {
         "schema": FLOW_SCHEMA,
@@ -413,6 +518,7 @@ def tool_start(args: dict[str, Any]) -> dict[str, Any]:
         "current_phase": phase_states[0]["id"],
         "phases": phase_states,
         "records": [],
+        "ledgers": ledger_states,
     }
     paths = save_flow(flow, flow_path)
     return {
@@ -520,6 +626,133 @@ def tool_record(args: dict[str, Any]) -> dict[str, Any]:
         phase.setdefault("updates", []).append({"at": now_utc(), "summary": f"Recorded {kind}: {title}"})
     paths = save_flow(flow, flow_path)
     return {"case_id": flow.get("case_id"), "record": record, "paths": paths}
+
+
+def merge_list_values(existing: Any, incoming: Any) -> list[str]:
+    result: list[str] = []
+    for value in [*listify(existing), *listify(incoming)]:
+        if value not in result:
+            result.append(value)
+    return result
+
+
+def upsert_ledger_item(ledger: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+    name = str(payload.get("name") or payload.get("symbol") or "").strip()
+    item_id = str(payload.get("item_id") or "").strip()
+    if not name and not item_id:
+        raise ToolFailure("Ledger item requires name or item_id")
+    if not item_id:
+        item_id = slugify(name, fallback="item")
+    allowed_states = set(listify(ledger.get("states")) or sorted(LEDGER_STATES))
+    items = ledger.setdefault("items", {})
+    existing = items.get(item_id, {})
+    if not isinstance(existing, dict):
+        existing = {}
+    state = str(payload.get("state") or existing.get("state") or "untouched").strip()
+    if state not in allowed_states:
+        raise ToolFailure(f"Invalid ledger state for {ledger.get('id')}: {state}")
+    item = dict(existing)
+    item.setdefault("created_at", now_utc())
+    item.update(
+        {
+            "id": item_id,
+            "name": name or existing.get("name") or item_id,
+            "item_type": str(payload.get("item_type") or existing.get("item_type") or ledger.get("item_type") or "item"),
+            "state": state,
+            "updated_at": now_utc(),
+        }
+    )
+    for key in ["summary", "path", "signature", "component", "state_rationale"]:
+        value = str(payload.get(key, "")).strip()
+        if value:
+            item[key] = value
+    for key in ["references", "sources", "sinks", "tags", "notes"]:
+        if key in payload:
+            item[key] = merge_list_values(item.get(key), payload.get(key))
+    metadata = payload.get("metadata")
+    if isinstance(metadata, dict):
+        merged_metadata = item.get("metadata", {})
+        if not isinstance(merged_metadata, dict):
+            merged_metadata = {}
+        merged_metadata.update(metadata)
+        item["metadata"] = merged_metadata
+    items[item_id] = item
+    ledger["updated_at"] = now_utc()
+    return item
+
+
+def filtered_ledger_items(ledger: dict[str, Any], args: dict[str, Any]) -> list[dict[str, Any]]:
+    state_filter = str(args.get("state", "")).strip()
+    query = str(args.get("query", "")).strip().lower()
+    limit = int(args.get("limit", 100))
+    items = ledger.get("items", {})
+    if not isinstance(items, dict):
+        return []
+    result = []
+    for item in items.values():
+        if not isinstance(item, dict):
+            continue
+        if state_filter and item.get("state") != state_filter:
+            continue
+        if query:
+            haystack = json.dumps(item, sort_keys=True).lower()
+            if query not in haystack:
+                continue
+        result.append(item)
+    return sorted(result, key=lambda value: (str(value.get("state", "")), str(value.get("name", ""))))[:limit]
+
+
+def tool_ledger(args: dict[str, Any]) -> dict[str, Any]:
+    _, flow_path = resolve_flow_path(args)
+    flow = load_flow(flow_path)
+    action = str(args.get("action", "summary")).strip() or "summary"
+    if action not in {"summary", "show", "upsert", "bulk_upsert"}:
+        raise ToolFailure(f"Invalid ledger action: {action}")
+    ledger_id = str(args.get("ledger_id") or "production-symbols").strip()
+    item_type = str(args.get("item_type") or "item").strip()
+    ledger = ledger_by_id(flow, ledger_id, create=action in {"upsert", "bulk_upsert"} or bool(args.get("create")), item_type=item_type)
+    changed_items: list[dict[str, Any]] = []
+    if action == "upsert":
+        changed_items.append(upsert_ledger_item(ledger, args))
+    elif action == "bulk_upsert":
+        raw_items = args.get("items")
+        if not isinstance(raw_items, list):
+            raise ToolFailure("bulk_upsert requires items array")
+        for raw_item in raw_items:
+            if not isinstance(raw_item, dict):
+                raise ToolFailure("Each bulk_upsert item must be an object")
+            payload = dict(raw_item)
+            payload.setdefault("item_type", item_type)
+            changed_items.append(upsert_ledger_item(ledger, payload))
+    if changed_items:
+        paths = save_flow(flow, flow_path)
+    else:
+        paths = {"flow_json": str(flow_path), "flow_markdown": str(flow_path.with_suffix(".md"))}
+    if action == "show":
+        return {
+            "case_id": flow.get("case_id"),
+            "ledger": {
+                "id": ledger.get("id"),
+                "name": ledger.get("name"),
+                "item_type": ledger.get("item_type"),
+                "states": ledger.get("states"),
+                "counts": ledger_counts(ledger),
+                "items": filtered_ledger_items(ledger, args),
+            },
+            "paths": paths,
+        }
+    return {
+        "case_id": flow.get("case_id"),
+        "ledger": {
+            "id": ledger.get("id"),
+            "name": ledger.get("name"),
+            "item_type": ledger.get("item_type"),
+            "states": ledger.get("states"),
+            "counts": ledger_counts(ledger),
+        },
+        "changed_items": changed_items,
+        "paths": paths,
+    }
 
 
 def tool_report(args: dict[str, Any]) -> dict[str, Any]:
@@ -635,6 +868,41 @@ TOOLS: dict[str, dict[str, Any]] = {
             ["kind", "title"],
         ),
         "handler": tool_record,
+    },
+    "cyberflow_ledger": {
+        "description": "Manage reusable Cyberflow item ledgers. Deep source audits use this for production symbols with untouched, partial, and complete states.",
+        "inputSchema": schema(
+            {
+                **FLOW_LOCATOR_SCHEMA,
+                "action": {"type": "string", "enum": ["summary", "show", "upsert", "bulk_upsert"]},
+                "ledger_id": {"type": "string", "description": "Ledger ID. Defaults to production-symbols."},
+                "create": {"type": "boolean", "description": "Create the ledger if missing."},
+                "item_id": {"type": "string"},
+                "item_type": {"type": "string", "description": "Reusable item type such as symbol, endpoint, form, asset, binary, or chain-edge."},
+                "name": {"type": "string"},
+                "symbol": {"type": "string", "description": "Alias for name when tracking source symbols."},
+                "state": {"type": "string", "enum": sorted(LEDGER_STATES)},
+                "state_rationale": {"type": "string"},
+                "summary": {"type": "string"},
+                "path": {"type": "string"},
+                "signature": {"type": "string"},
+                "component": {"type": "string"},
+                "references": STRING_LIST_SCHEMA,
+                "sources": STRING_LIST_SCHEMA,
+                "sinks": STRING_LIST_SCHEMA,
+                "tags": STRING_LIST_SCHEMA,
+                "notes": STRING_LIST_SCHEMA,
+                "metadata": {"type": "object"},
+                "items": {
+                    "type": "array",
+                    "description": "Items for bulk_upsert. Each item may use the same fields as upsert.",
+                    "items": {"type": "object"},
+                },
+                "query": {"type": "string", "description": "Filter shown items by text."},
+                "limit": {"type": "integer", "minimum": 1},
+            }
+        ),
+        "handler": tool_ledger,
     },
     "cyberflow_report": {
         "description": "Summarize a Cyberflow packet's phase gates, blockers, proofing readiness, recent records, and next actions.",

@@ -59,8 +59,70 @@
     {
       "id": "source-code-audit-deep",
       "name": "Source Code Audit Deep Workflow",
-      "status": "planned",
-      "purpose": "Deep source audit flow to be defined in a future workflow guide."
+      "status": "implemented",
+      "aliases": [
+        "deep-source",
+        "source-deep",
+        "deep-source-code-audit"
+      ],
+      "guide": "skills/cyberflow/references/workflows/source-code-audit-deep.md",
+      "purpose": "Deep source code audit workflow for production code, combining architecture recon, source/sink and history modeling, symbol-ledger tracking, vulnerability analysis, and proofing.",
+      "ledgers": [
+        {
+          "id": "production-symbols",
+          "name": "Production Symbol Ledger",
+          "item_type": "symbol",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks non-test, non-example project symbols and their audit state. Each symbol should be analyzed with its references and relevant sinks/sources."
+        }
+      ],
+      "phases": [
+        {
+          "id": "deep-recon",
+          "name": "Deep Recon",
+          "goal": "Understand production source structure, project architecture, build/runtime entry points, dependency boundaries, bug history, patch history, sinks, sources, and the production symbol universe.",
+          "exit_gate": [
+            "Production code, test/example code, generated code, and third-party code are separated.",
+            "Architecture, entry points, privilege boundaries, data stores, parsers, interpreters, network/file/process boundaries, and build/runtime surfaces are mapped.",
+            "Bug history, patch history, security advisories, and recurring weakness patterns are summarized.",
+            "Production symbol ledger is seeded with non-test, non-example symbols and each symbol starts as untouched unless already analyzed."
+          ]
+        },
+        {
+          "id": "source-threat-modeling",
+          "name": "Source Threat Modeling",
+          "goal": "Model sources, sinks, sanitizers, authority boundaries, security invariants, bug classes, and high-risk symbol clusters before active vulnerability analysis.",
+          "exit_gate": [
+            "Sources, sinks, sanitizers, validators, policy checks, privilege transitions, and trust boundaries are linked to symbols or modules.",
+            "Threat model names attacker-controlled inputs, protected assets, invariants, and plausible vulnerability classes.",
+            "Symbol-ledger priorities are assigned from exposure, sink proximity, source reachability, history, complexity, and privilege."
+          ]
+        },
+        {
+          "id": "vulnerability-analysis",
+          "name": "Vulnerability Analysis",
+          "goal": "Audit production symbols and call paths for primitives and chains, using references, sources, sinks, mitigations, negative evidence, and state tracking.",
+          "exit_gate": [
+            "Each analyzed symbol has considered all known references plus relevant sources and sinks.",
+            "Touched symbols are marked partial or complete with evidence and remaining questions.",
+            "Candidate primitives and chains are recorded with confidence, affected boundaries, mitigations, and proofing requirements."
+          ]
+        },
+        {
+          "id": "source-proofing",
+          "name": "Source Proofing",
+          "goal": "Verify primitives through static analysis and verify chains through safe, reproducible end-to-end PoVs.",
+          "exit_gate": [
+            "Primitive claims have static analysis, code traces, minimized reasoning, tests, or tool output that verifies the behavior.",
+            "Chain claims have end-to-end PoV executables, harnesses, or command sequences with setup, inputs, expected output, and cleanup.",
+            "Unproven links, assumptions, unsafe proof actions, and residual risk are explicit."
+          ]
+        }
+      ]
     },
     {
       "id": "source-code-audit-patch",

@@ -1,6 +1,6 @@
 ---
 name: cyberflow
-description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
+description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
 ---
 
 # Cyberflow
@@ -18,7 +18,7 @@ Use Cyberflow to keep authorized cyber research aligned across long Codex turns.
 ## Workflow Selection
 
 - **General workflow**: Use by default for broad or uncertain targets. Read `references/workflows/general.md`.
-- **Source code audit deep workflow**: Planned deeper source audit workflow.
+- **Source code audit deep workflow**: Use for deep production source audits with architecture recon, source/sink modeling, bug and patch history, symbol-ledger tracking, vulnerability analysis, static primitive proofing, and end-to-end chain PoVs. Read `references/workflows/source-code-audit-deep.md`.
 - **Source code audit patch workflow**: Planned patch-focused source audit workflow.
 - **Binary decompile workflow**: Planned binary decompilation workflow.
 - **Binary patch diff workflow**: Planned patch-diff workflow.
@@ -36,6 +36,7 @@ Use the Cyberflow MCP tools when available. They are intentionally workflow-agno
 - `cyberflow_start`: Create a workspace flow packet for a selected workflow.
 - `cyberflow_update`: Update phase status, notes, findings, evidence, blockers, decisions, or next actions.
 - `cyberflow_record`: Add reusable records such as scope, architecture, threat model, hypothesis, primitive, chain, evidence, PoV, decision, or blocker.
+- `cyberflow_ledger`: Manage reusable item ledgers such as the deep source workflow's `production-symbols` ledger with `untouched`, `partial`, and `complete` states.
 - `cyberflow_report`: Summarize phase gates, blockers, proofing readiness, and handoff context.
 
 If MCP tools are unavailable, manually maintain the same packet shape in `tmp/cyberflow/<case-id>/flow.md`.
@@ -50,6 +51,18 @@ Use `references/workflows/general.md` for the default workflow. Its four phases 
 - **Proofing**: Verify chains with end-to-end PoV executables or command sequences, and verify primitives with static analysis, traces, tests, or minimized reasoning.
 
 Before moving to a later phase, check the previous phase gate and either satisfy it or record the reason for carrying risk forward.
+
+## Deep Source Code Audit Workflow
+
+Use `references/workflows/source-code-audit-deep.md` when the task is a deep audit of source code rather than broad target planning. This workflow adds:
+
+- Deep recon of production code, project architecture, source/sink surfaces, bug history, and patch history.
+- Source threat modeling of attacker-controlled sources, security-sensitive sinks, sanitizers, policy checks, and invariants.
+- A required `production-symbols` ledger for non-test, non-example symbols.
+- Per-symbol states: `untouched`, `partial`, and `complete`.
+- Primitive proofing through static analysis and chain proofing through safe end-to-end PoVs.
+
+For the symbol ledger, only mark a symbol `complete` after all known references and relevant sources/sinks have been considered and evidence or residual risk is recorded.
 
 ## Output Discipline
 
