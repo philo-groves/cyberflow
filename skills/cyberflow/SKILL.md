@@ -1,6 +1,6 @@
 ---
 name: cyberflow
-description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, source code patch-diffing, bug-precedent analysis, and ledger-based bug variant audits from history such as git, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
+description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, source code patch-diffing, bug-precedent analysis, ledger-based bug variant audits from history such as git, deep binary decompilation with pyghidra or IPSW, agentic symbol recovery and renaming, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
 ---
 
 # Cyberflow
@@ -20,7 +20,7 @@ Use Cyberflow to keep authorized cyber research aligned across long Codex turns.
 - **General workflow**: Use by default for broad or uncertain targets. Read `references/workflows/general.md`.
 - **Source code audit deep workflow**: Use for deep production source audits with architecture recon, source/sink modeling, bug and patch history, symbol-ledger tracking, vulnerability analysis, static primitive proofing, and end-to-end chain PoVs. Read `references/workflows/source-code-audit-deep.md`.
 - **Source code audit patch workflow**: Use when source history such as Git is available and the task is to inspect patch history, public CVEs/disclosures, previously fixed bugs, problematic modules, incomplete fixes, bug variants, and bug precedent. Read `references/workflows/source-code-audit-patch.md`.
-- **Binary decompile workflow**: Planned binary decompilation workflow.
+- **Binary decompile workflow**: Use when the task starts from a target binary, firmware image, app bundle, library, or executable set and the goal is readable decompiled source through pyghidra or IPSW-oriented tooling plus agentic symbol recovery. Read `references/workflows/binary-decompile.md`.
 - **Binary patch diff workflow**: Planned patch-diff workflow.
 - **Webapp form audit workflow**: Planned web application form workflow.
 - **Webapp BAC audit workflow**: Planned broken access control workflow.
@@ -76,6 +76,18 @@ Use `references/workflows/source-code-audit-patch.md` when code history is avail
 - Primitive proofing through static analysis and chain proofing through safe version-differential PoVs.
 
 When public disclosure data is used, record URLs, publication dates, affected versions, fixed versions, and confidence in the disclosure-to-commit correlation.
+
+## Binary Decompile Workflow
+
+Use `references/workflows/binary-decompile.md` when the task is to turn target binaries into readable decompiled source for a later workflow. This workflow adds:
+
+- Target intake for binaries, firmware artifacts, architectures, symbols, dependencies, hashes, and output roots.
+- Programmatic decompilation with pyghidra for most supported platforms or IPSW-oriented tooling for iOS firmware and platform artifacts.
+- Ledgers for `target-binaries`, `decompiled-units`, `major-systems`, and `symbol-renames`.
+- Agentic symbol recovery that walks major systems, reasons about roles and invariants, and renames symbols with evidence.
+- Readability QA and a handoff packet for later `source-code-audit-deep` work on the decompiled source tree.
+
+Do not conduct vulnerability research in this workflow. Possible flaw notes are only orientation for a later source audit, not findings.
 
 ## Output Discipline
 

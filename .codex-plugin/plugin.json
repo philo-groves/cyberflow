@@ -21,7 +21,10 @@
     "symbol-ledger",
     "patch-diff",
     "cve-correlation",
-    "variant-audit"
+    "variant-audit",
+    "binary-decompile",
+    "pyghidra",
+    "ipsw"
   ],
   "interface": {
     "displayName": "Cyberflow",

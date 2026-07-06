@@ -240,8 +240,118 @@
     {
       "id": "binary-decompile",
       "name": "Binary Decompile Workflow",
-      "status": "planned",
-      "purpose": "Binary decompilation research flow to be defined in a future workflow guide."
+      "status": "implemented",
+      "aliases": [
+        "deep-binary-decompile",
+        "binary-to-source",
+        "decompile-only",
+        "pyghidra-decompile",
+        "ipsw-decompile"
+      ],
+      "guide": "skills/cyberflow/references/workflows/binary-decompile.md",
+      "purpose": "Deep binary decompilation workflow that starts from target binaries, uses pyghidra for most platforms or IPSW tooling for iOS, exports readable decompiled code, then performs agentic symbol recovery and renaming for later source-code workflows without conducting vulnerability research.",
+      "ledgers": [
+        {
+          "id": "target-binaries",
+          "name": "Target Binary Ledger",
+          "item_type": "binary",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks target binaries, slices, firmware components, shared libraries, symbol files, metadata, and decompilation readiness."
+        },
+        {
+          "id": "decompiled-units",
+          "name": "Decompiled Unit Ledger",
+          "item_type": "unit",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks exported functions, classes, namespaces, modules, Objective-C/Swift artifacts, or decompiler units and their readability state."
+        },
+        {
+          "id": "major-systems",
+          "name": "Major System Ledger",
+          "item_type": "system",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks inferred major systems, subsystems, services, protocols, managers, parsers, storage layers, and runtime boundaries recovered from decompiled code."
+        },
+        {
+          "id": "symbol-renames",
+          "name": "Symbol Rename Ledger",
+          "item_type": "rename",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks proposed and applied symbol renames with old name, new name, evidence, references, rationale, and confidence."
+        }
+      ],
+      "phases": [
+        {
+          "id": "target-intake",
+          "name": "Target Intake",
+          "goal": "Identify target binaries, platform, architecture, slices, debug/symbol material, firmware context, dependencies, and authorized output boundaries.",
+          "exit_gate": [
+            "Target binary, firmware image, app bundle, library, or executable set is identified with path, hash, platform, architecture, and provenance.",
+            "Tooling path is selected: pyghidra for most supported binaries or IPSW-oriented extraction/decompilation for iOS firmware and platform artifacts.",
+            "Target binary ledger is seeded with binaries, slices, dependent libraries, symbol files, debug material, and blockers.",
+            "Output directory, decompiler project location, and later source workflow handoff expectations are recorded."
+          ]
+        },
+        {
+          "id": "programmatic-decompile",
+          "name": "Programmatic Decompile",
+          "goal": "Import and analyze binaries with the selected decompiler path, apply available symbols/types, and export readable decompiled code plus raw analysis artifacts.",
+          "exit_gate": [
+            "Binaries are imported with correct architecture, loader settings, image base, symbols, demangling, type libraries, and analysis options where available.",
+            "pyghidra or IPSW workflow logs, versions, command lines, errors, skipped units, and extraction decisions are recorded.",
+            "Readable decompiled code, function listings, symbol tables, strings, xrefs, and metadata are exported to the workspace.",
+            "Decompiled unit ledger is seeded with exported units and readability or decompiler-failure state."
+          ]
+        },
+        {
+          "id": "agentic-symbol-recovery",
+          "name": "Agentic Symbol Recovery",
+          "goal": "Walk decompiled code by major systems, reason about behavior and invariants, and rename symbols to improve readability without making vulnerability claims.",
+          "exit_gate": [
+            "Major system ledger captures inferred subsystems, boundaries, data flows, key types, and important entry points.",
+            "Symbol rename ledger records old name, new name, references, evidence, rationale, and confidence for significant renames.",
+            "Renames are applied to the decompiler project, exported source, or sidecar map where practical, and unapplied proposals are clearly marked.",
+            "Possible flaw notes, if any, are framed only as orientation for a later source audit, not as vulnerability findings."
+          ]
+        },
+        {
+          "id": "readability-qa",
+          "name": "Readability QA",
+          "goal": "Check coverage, naming consistency, unresolved decompiler artifacts, and source-tree usability before handoff.",
+          "exit_gate": [
+            "Major systems and high-value decompiled units have readable names, stable paths, and enough context for a later source-code workflow.",
+            "Unresolved thunks, external calls, unknown types, failed functions, opaque control flow, and missing dependencies are recorded as blockers or follow-up items.",
+            "Ledgers reflect final coverage state for target binaries, decompiled units, major systems, and symbol renames.",
+            "No vulnerability research claims are made beyond handoff-oriented context notes."
+          ]
+        },
+        {
+          "id": "decompile-handoff",
+          "name": "Decompile Handoff",
+          "goal": "Package the decompiled source, rename maps, system notes, artifacts, and workflow state for a later source-code audit flow.",
+          "exit_gate": [
+            "Handoff packet names source root, decompiler project, binary hashes, command logs, symbol maps, major systems, rename ledger, and unresolved blockers.",
+            "A suggested next workflow is recorded, usually deep source code audit on the decompiled source tree.",
+            "Artifacts are reproducible enough that another Codex turn can re-run or resume the decompilation and symbol recovery process."
+          ]
+        }
+      ]
     },
     {
       "id": "binary-patch-diff",
