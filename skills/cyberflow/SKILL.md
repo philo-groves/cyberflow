@@ -1,6 +1,6 @@
 ---
 name: cyberflow
-description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, source code patch-diffing, bug-precedent analysis, ledger-based bug variant audits from history such as git, deep binary decompilation with pyghidra or IPSW, agentic symbol recovery and renaming, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
+description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, source code patch-diffing, bug-precedent analysis, ledger-based bug variant audits from history such as git, deep binary decompilation with pyghidra or IPSW, binary patch diffing with Ghidra or IPSW, agentic symbol recovery and renaming, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
 ---
 
 # Cyberflow
@@ -21,9 +21,7 @@ Use Cyberflow to keep authorized cyber research aligned across long Codex turns.
 - **Source code audit deep workflow**: Use for deep production source audits with architecture recon, source/sink modeling, bug and patch history, symbol-ledger tracking, vulnerability analysis, static primitive proofing, and end-to-end chain PoVs. Read `references/workflows/source-code-audit-deep.md`.
 - **Source code audit patch workflow**: Use when source history such as Git is available and the task is to inspect patch history, public CVEs/disclosures, previously fixed bugs, problematic modules, incomplete fixes, bug variants, and bug precedent. Read `references/workflows/source-code-audit-patch.md`.
 - **Binary decompile workflow**: Use when the task starts from a target binary, firmware image, app bundle, library, or executable set and the goal is readable decompiled source through pyghidra or IPSW-oriented tooling plus agentic symbol recovery. Read `references/workflows/binary-decompile.md`.
-- **Binary patch diff workflow**: Planned patch-diff workflow.
-- **Webapp form audit workflow**: Planned web application form workflow.
-- **Webapp BAC audit workflow**: Planned broken access control workflow.
+- **Binary patch diff workflow**: Use when vulnerable/fixed binaries or firmware versions are available and the task is to compare patches with Ghidra or IPSW-oriented tooling, understand binary-level bug fixes, and maintain a bug variant hunting ledger. Read `references/workflows/binary-patch-diff.md`.
 - **Dynamic workflow**: Planned target-driven workflow.
 
 When a planned workflow is requested, use the General workflow as the fallback structure and note that the specialized guide has not been added yet.
@@ -88,6 +86,18 @@ Use `references/workflows/binary-decompile.md` when the task is to turn target b
 - Readability QA and a handoff packet for later `source-code-audit-deep` work on the decompiled source tree.
 
 Do not conduct vulnerability research in this workflow. Possible flaw notes are only orientation for a later source audit, not findings.
+
+## Binary Patch Diff Workflow
+
+Use `references/workflows/binary-patch-diff.md` when the task is to compare old and new binaries or firmware artifacts to understand a fixed bug and hunt variants. This workflow adds:
+
+- Binary pair intake for vulnerable/fixed binaries, hashes, versions, architectures, firmware builds, symbols, and disclosure hints.
+- Ghidra-based diffing for most platforms or IPSW-oriented extraction for iOS before Ghidra analysis.
+- Ledgers for `binary-pairs`, `changed-functions`, `disclosures`, `problematic-systems`, and active `bug-variants`.
+- Binary fix modeling from changed functions, decompiled diffs, xrefs, constants, control flow, and source/sink shape.
+- Active binary variant auditing across sibling functions, subsystems, firmware components, release branches, and related source/sink paths.
+
+For binary variant hunting, keep `bug-variants` as the active audit queue and store disposition in notes, tags, or metadata.
 
 ## Output Discipline
 

@@ -24,7 +24,9 @@
     "variant-audit",
     "binary-decompile",
     "pyghidra",
-    "ipsw"
+    "ipsw",
+    "binary-patch-diff",
+    "ghidra"
   ],
   "interface": {
     "displayName": "Cyberflow",

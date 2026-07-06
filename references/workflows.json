@@ -356,8 +356,128 @@
     {
       "id": "binary-patch-diff",
       "name": "Binary Patch Diff Workflow",
-      "status": "planned",
-      "purpose": "Binary patch-diff research flow to be defined in a future workflow guide."
+      "status": "implemented",
+      "aliases": [
+        "binary-diff",
+        "binary-bug-variant-audit",
+        "binary-patch-variant",
+        "ghidra-patch-diff",
+        "ipsw-patch-diff"
+      ],
+      "guide": "skills/cyberflow/references/workflows/binary-patch-diff.md",
+      "purpose": "Binary patch diff and bug variant hunting workflow that compares vulnerable and fixed binaries with Ghidra for most platforms or IPSW-oriented extraction for iOS, models binary-level fixes, and drives active bug variant ledgers.",
+      "ledgers": [
+        {
+          "id": "binary-pairs",
+          "name": "Binary Pair Ledger",
+          "item_type": "binary-pair",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks vulnerable/fixed binary pairs, versions, hashes, architectures, firmware builds, symbol material, and diff readiness."
+        },
+        {
+          "id": "changed-functions",
+          "name": "Changed Function Ledger",
+          "item_type": "function",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks matched, unmatched, added, removed, or materially changed functions and methods from Ghidra or IPSW-derived diff artifacts."
+        },
+        {
+          "id": "disclosures",
+          "name": "Disclosure Correlation Ledger",
+          "item_type": "disclosure",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks public CVEs, advisories, release notes, crash reports, and other disclosures correlated to binary changes."
+        },
+        {
+          "id": "problematic-systems",
+          "name": "Problematic System Ledger",
+          "item_type": "system",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks subsystems, modules, Objective-C/Swift classes, protocol handlers, parsers, daemons, or libraries repeatedly implicated by binary fixes."
+        },
+        {
+          "id": "bug-variants",
+          "name": "Bug Variant Ledger",
+          "item_type": "variant",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks active binary-level variant hypotheses derived from patched functions, fixed invariants, disclosures, problematic systems, sibling functions, and related source/sink patterns."
+        }
+      ],
+      "phases": [
+        {
+          "id": "patch-binary-intake",
+          "name": "Patch Binary Intake",
+          "goal": "Collect and normalize vulnerable/fixed binary pairs, versions, symbols, firmware context, disclosure hints, and authorized analysis boundaries.",
+          "exit_gate": [
+            "Vulnerable and fixed binaries or firmware components are paired with paths, hashes, versions, architectures, build IDs, provenance, and release context.",
+            "Ghidra is selected for most supported platforms or IPSW-oriented extraction is selected for iOS firmware, dyld shared cache, apps, frameworks, and platform artifacts.",
+            "Binary pair, disclosure, and problematic system ledgers are seeded with initial candidates.",
+            "Output roots, Ghidra projects, extraction logs, and proofing constraints are recorded."
+          ]
+        },
+        {
+          "id": "binary-diff-generation",
+          "name": "Binary Diff Generation",
+          "goal": "Import, analyze, and match binary versions in Ghidra or IPSW-derived workflows, then export decompiled/diff artifacts for review.",
+          "exit_gate": [
+            "Both sides of each binary pair are imported with consistent loader settings, image bases, architecture, symbols, demangling, type libraries, and analysis options where available.",
+            "Ghidra Version Tracking, Program Diff, function matching, or equivalent scripted exports identify added, removed, matched, and changed functions.",
+            "For iOS, IPSW extraction preserves firmware build context, dyld cache extraction details, entitlements, plists, symbols, and Mach-O targets before Ghidra analysis.",
+            "Changed function ledger is seeded with changed functions, diff confidence, old/new addresses, names, callers, callees, and artifact paths."
+          ]
+        },
+        {
+          "id": "binary-fix-modeling",
+          "name": "Binary Fix Modeling",
+          "goal": "Understand patched code changes, infer fixed invariants and root causes, correlate disclosures, and derive active bug variant hypotheses.",
+          "exit_gate": [
+            "Changed functions are grouped by subsystem, bug class, fixed invariant, source/sink shape, and release or disclosure context.",
+            "Disclosures are mapped to binary evidence, affected versions, fixed versions, changed functions, and unresolved correlation gaps.",
+            "Problematic systems are ranked by recurrence, patch concentration, privilege, exposed inputs, parser complexity, and sibling-code density.",
+            "Bug variant hypotheses are generated from credible binary fix precedent and added to the bug-variants ledger."
+          ]
+        },
+        {
+          "id": "binary-variant-audit",
+          "name": "Binary Variant Audit",
+          "goal": "Actively audit bug-variant ledger items across sibling functions, similar subsystems, alternate firmware components, release branches, and related source/sink paths.",
+          "exit_gate": [
+            "Each audited variant considers relevant xrefs, callers, callees, matched functions, old/new decompiled code, data references, strings, imports, guards, and branch/version context.",
+            "Variant items are marked partial or complete with disposition, diff evidence, negative evidence, confidence, and remaining blockers.",
+            "Promising variants are promoted to primitive or chain records with static proof obligations or safe dynamic proofing plans."
+          ]
+        },
+        {
+          "id": "binary-patch-proofing",
+          "name": "Binary Patch Proofing",
+          "goal": "Verify inferred binary primitives through static diff analysis and verify viable chains through safe version-differential PoVs where authorized.",
+          "exit_gate": [
+            "Primitive claims have static binary diff evidence, decompiled traces, xrefs, changed branch conditions, changed constants, changed guards, or minimized reasoning.",
+            "Chain claims have safe PoVs, harnesses, replay inputs, or version-differential tests that distinguish vulnerable and fixed binaries where authorized.",
+            "Unproven links, firmware extraction limits, symbol uncertainty, emulator/device constraints, and disclosure correlation uncertainty are explicit."
+          ]
+        }
+      ]
     },
     {
       "id": "webapp-form-audit",
