@@ -26,7 +26,9 @@
     "pyghidra",
     "ipsw",
     "binary-patch-diff",
-    "ghidra"
+    "ghidra",
+    "dynamic-workflow",
+    "custom-workflow"
   ],
   "interface": {
     "displayName": "Cyberflow",

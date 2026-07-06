@@ -494,8 +494,93 @@
     {
       "id": "dynamic",
       "name": "Dynamic Workflow",
-      "status": "planned",
-      "purpose": "Dynamic target-driven flow to be defined in a future workflow guide."
+      "status": "implemented",
+      "aliases": [
+        "misc",
+        "custom",
+        "ad-hoc",
+        "fallback",
+        "target-driven",
+        "dynamic"
+      ],
+      "guide": "skills/cyberflow/references/workflows/dynamic.md",
+      "purpose": "Miscellaneous fallback workflow for authorized cyber work when the general workflow and targeted workflows do not fit. Guides agents through scope definition, phase planning, ledger design, execution, review, and handoff.",
+      "ledgers": [
+        {
+          "id": "work-items",
+          "name": "Dynamic Work Item Ledger",
+          "item_type": "item",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks custom units of work when the task needs coverage accounting, such as assets, endpoints, files, questions, samples, modules, hypotheses, artifacts, or experiments."
+        },
+        {
+          "id": "scope-decisions",
+          "name": "Scope Decision Ledger",
+          "item_type": "decision",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks scope boundaries, inclusions, exclusions, assumptions, authorization constraints, non-goals, and workflow-shaping decisions."
+        }
+      ],
+      "phases": [
+        {
+          "id": "fit-and-scope",
+          "name": "Fit and Scope",
+          "goal": "Confirm that no existing workflow fits cleanly, define the authorized objective, expected deliverables, constraints, non-goals, and boundaries.",
+          "exit_gate": [
+            "Reason for choosing Dynamic instead of General or a targeted workflow is recorded.",
+            "Authorized scope, proof limits, excluded actions, non-goals, expected output, and success criteria are explicit.",
+            "Unknowns that could change the workflow shape are recorded as questions or blockers."
+          ]
+        },
+        {
+          "id": "phase-and-ledger-design",
+          "name": "Phase and Ledger Design",
+          "goal": "Design task-specific phases, gates, and optional ledgers that fit the target instead of forcing another workflow's structure.",
+          "exit_gate": [
+            "Custom phases are named with clear goals, exit gates, and handoff expectations.",
+            "Ledger use is decided: no ledger for simple linear work, or one or more ledgers for coverage-sensitive work.",
+            "If ledgers are used, item type, states, required fields, and completion criteria are documented."
+          ]
+        },
+        {
+          "id": "execution",
+          "name": "Execution",
+          "goal": "Perform the planned work while keeping scope, ledgers, evidence, blockers, and phase gates current.",
+          "exit_gate": [
+            "Work stays inside the defined scope and any scope changes are recorded as decisions.",
+            "Ledger items, records, evidence, blockers, and next actions are updated as work progresses.",
+            "Any need to switch to a targeted workflow is recorded with a handoff plan."
+          ]
+        },
+        {
+          "id": "review-and-reconcile",
+          "name": "Review and Reconcile",
+          "goal": "Check coverage, resolve open decisions, reconcile ledgers, and make sure outputs match the stated objective.",
+          "exit_gate": [
+            "Ledger counts and incomplete items are reviewed, or lack of ledger is justified for simple work.",
+            "Open blockers, assumptions, risks, and residual unknowns are explicit.",
+            "Deliverables are checked against the success criteria and non-goals."
+          ]
+        },
+        {
+          "id": "handoff",
+          "name": "Handoff",
+          "goal": "Package the result, workflow state, ledgers, artifacts, and suggested next workflow if one becomes appropriate.",
+          "exit_gate": [
+            "Handoff summarizes objective, scope, custom phases, ledger state, artifacts, evidence, blockers, and next actions.",
+            "If a targeted workflow is now appropriate, the recommended workflow and starting context are recorded.",
+            "Another Codex turn can resume without rediscovering the workflow shape."
+          ]
+        }
+      ]
     }
   ]
 }

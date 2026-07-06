@@ -1,6 +1,6 @@
 ---
 name: cyberflow
-description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, source code patch-diffing, bug-precedent analysis, ledger-based bug variant audits from history such as git, deep binary decompilation with pyghidra or IPSW, binary patch diffing with Ghidra or IPSW, agentic symbol recovery and renaming, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
+description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, source code patch-diffing, bug-precedent analysis, ledger-based bug variant audits from history such as git, deep binary decompilation with pyghidra or IPSW, binary patch diffing with Ghidra or IPSW, dynamic custom workflows when general and targeted workflows are incompatible, agentic symbol recovery and renaming, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
 ---
 
 # Cyberflow
@@ -22,9 +22,9 @@ Use Cyberflow to keep authorized cyber research aligned across long Codex turns.
 - **Source code audit patch workflow**: Use when source history such as Git is available and the task is to inspect patch history, public CVEs/disclosures, previously fixed bugs, problematic modules, incomplete fixes, bug variants, and bug precedent. Read `references/workflows/source-code-audit-patch.md`.
 - **Binary decompile workflow**: Use when the task starts from a target binary, firmware image, app bundle, library, or executable set and the goal is readable decompiled source through pyghidra or IPSW-oriented tooling plus agentic symbol recovery. Read `references/workflows/binary-decompile.md`.
 - **Binary patch diff workflow**: Use when vulnerable/fixed binaries or firmware versions are available and the task is to compare patches with Ghidra or IPSW-oriented tooling, understand binary-level bug fixes, and maintain a bug variant hunting ledger. Read `references/workflows/binary-patch-diff.md`.
-- **Dynamic workflow**: Planned target-driven workflow.
+- **Dynamic workflow**: Use when the General workflow and targeted workflows are incompatible with the task and the agent needs to design custom phases, scope, gates, and optional ledgers. Read `references/workflows/dynamic.md`.
 
-When a planned workflow is requested, use the General workflow as the fallback structure and note that the specialized guide has not been added yet.
+When a planned workflow is requested, use Dynamic if the task does not fit General cleanly; otherwise use General as the fallback structure and note that the specialized guide has not been added yet.
 
 ## MCP Tool Pattern
 
@@ -98,6 +98,18 @@ Use `references/workflows/binary-patch-diff.md` when the task is to compare old 
 - Active binary variant auditing across sibling functions, subsystems, firmware components, release branches, and related source/sink paths.
 
 For binary variant hunting, keep `bug-variants` as the active audit queue and store disposition in notes, tags, or metadata.
+
+## Dynamic Workflow
+
+Use `references/workflows/dynamic.md` when no named workflow fits. This workflow adds:
+
+- Fit and scope triage to explain why Dynamic is being used.
+- Custom phase design with phase goals, exit gates, deliverables, and handoff expectations.
+- Optional ledgers for `work-items` and `scope-decisions`, plus custom ledgers when coverage needs a different item type.
+- Execution rules that keep scope changes, blockers, evidence, and phase status visible.
+- Review and handoff guidance for switching to a targeted workflow later if one becomes appropriate.
+
+Use ledgers only when coverage matters. Simple linear work can use records and phase updates without a ledger.
 
 ## Output Discipline
 
