@@ -1,6 +1,6 @@
 ---
 name: cyberflow
-description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
+description: Use Cyberflow to plan and track authorized cyber research workflows for Codex TAC members, including the default recon/modeling/analysis/proofing flow, deep source code audits with production-symbol ledgers, source code patch-diffing, bug-precedent analysis, and ledger-based bug variant audits from history such as git, phase gates, scoped vulnerability reasoning, threat modeling, proof packet planning, and reusable flow state across research types.
 ---
 
 # Cyberflow
@@ -19,7 +19,7 @@ Use Cyberflow to keep authorized cyber research aligned across long Codex turns.
 
 - **General workflow**: Use by default for broad or uncertain targets. Read `references/workflows/general.md`.
 - **Source code audit deep workflow**: Use for deep production source audits with architecture recon, source/sink modeling, bug and patch history, symbol-ledger tracking, vulnerability analysis, static primitive proofing, and end-to-end chain PoVs. Read `references/workflows/source-code-audit-deep.md`.
-- **Source code audit patch workflow**: Planned patch-focused source audit workflow.
+- **Source code audit patch workflow**: Use when source history such as Git is available and the task is to inspect patch history, public CVEs/disclosures, previously fixed bugs, problematic modules, incomplete fixes, bug variants, and bug precedent. Read `references/workflows/source-code-audit-patch.md`.
 - **Binary decompile workflow**: Planned binary decompilation workflow.
 - **Binary patch diff workflow**: Planned patch-diff workflow.
 - **Webapp form audit workflow**: Planned web application form workflow.
@@ -63,6 +63,19 @@ Use `references/workflows/source-code-audit-deep.md` when the task is a deep aud
 - Primitive proofing through static analysis and chain proofing through safe end-to-end PoVs.
 
 For the symbol ledger, only mark a symbol `complete` after all known references and relevant sources/sinks have been considered and evidence or residual risk is recorded.
+
+## Source Code Patch Workflow
+
+Use `references/workflows/source-code-audit-patch.md` when code history is available and bug precedent matters. This workflow adds:
+
+- History recon across commits, tags, release branches, pull requests, changelogs, advisories, CVEs, and disclosures.
+- Patch-led modeling of previously fixed bugs, problematic modules, changed invariants, and incomplete-fix risk.
+- Default ledgers for `patch-commits`, `disclosures`, `problematic-modules`, and active `bug-variants`.
+- Root-cause patch diff analysis that compares pre-patch and post-patch behavior, references, sources, sinks, tests, and sibling variants.
+- Active variant auditing that drives each `bug-variants` item to a disposition and proofing plan or rejection rationale.
+- Primitive proofing through static analysis and chain proofing through safe version-differential PoVs.
+
+When public disclosure data is used, record URLs, publication dates, affected versions, fixed versions, and confidence in the disclosure-to-commit correlation.
 
 ## Output Discipline
 

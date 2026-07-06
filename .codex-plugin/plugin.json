@@ -18,7 +18,10 @@
     "vulnerability-research",
     "proof-of-vulnerability",
     "source-code-audit",
-    "symbol-ledger"
+    "symbol-ledger",
+    "patch-diff",
+    "cve-correlation",
+    "variant-audit"
   ],
   "interface": {
     "displayName": "Cyberflow",

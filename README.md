@@ -8,4 +8,4 @@ Cyberflow provides:
 - Per-workflow guidance under `skills/cyberflow/references/workflows/`.
 - A reusable six-tool MCP server for workflow selection, flow creation, phase updates, records, ledgers, and reports.
 
-The default workflow is the general four-phase flow: recon, modeling, analysis, and proofing. The deep source code audit workflow adds production-symbol ledger tracking with `untouched`, `partial`, and `complete` states.
+The default workflow is the general four-phase flow: recon, modeling, analysis, and proofing. Source workflows add ledgers for production symbols, patch commits, public disclosures, problematic modules, and active bug variants.

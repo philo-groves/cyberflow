@@ -127,8 +127,115 @@
     {
       "id": "source-code-audit-patch",
       "name": "Source Code Audit Patch Workflow",
-      "status": "planned",
-      "purpose": "Patch-focused source audit flow to be defined in a future workflow guide."
+      "status": "implemented",
+      "aliases": [
+        "source-patch-diff",
+        "source-code-patch-diff",
+        "patch-history-audit",
+        "deep-source-patch-diff"
+      ],
+      "guide": "skills/cyberflow/references/workflows/source-code-audit-patch.md",
+      "purpose": "Deep source code patch-diffing and bug variant audit workflow for repositories with history, focused on bug precedent, security fixes, problematic modules, disclosure correlation, systematic variant ledgers, vulnerability analysis, and proofing.",
+      "ledgers": [
+        {
+          "id": "patch-commits",
+          "name": "Patch Commit Ledger",
+          "item_type": "patch",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks commits, ranges, pull requests, merge commits, and release diffs that may represent bug fixes or security-relevant hardening."
+        },
+        {
+          "id": "disclosures",
+          "name": "Disclosure Correlation Ledger",
+          "item_type": "disclosure",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks public CVEs, advisories, release notes, bug reports, and other disclosures and their correlation to code changes."
+        },
+        {
+          "id": "problematic-modules",
+          "name": "Problematic Module Ledger",
+          "item_type": "module",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks modules, files, packages, or subsystems repeatedly touched by security fixes, hardening, regressions, or bug-prone history."
+        },
+        {
+          "id": "bug-variants",
+          "name": "Bug Variant Ledger",
+          "item_type": "variant",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks active variant hypotheses derived from patch precedent, disclosures, root causes, problematic modules, sources, sinks, and sibling patterns."
+        }
+      ],
+      "phases": [
+        {
+          "id": "history-recon",
+          "name": "History Recon",
+          "goal": "Inventory source history, tags, releases, branches, patch cadence, public disclosures, bug-fix language, and modules repeatedly touched by fixes or hardening.",
+          "exit_gate": [
+            "Available history sources are mapped: git refs, tags, releases, branches, pull requests, issue trackers, changelogs, advisories, and disclosure feeds.",
+            "Patch commit, disclosure, problematic module, and bug variant ledgers are available; history-led ledgers are seeded with initial candidates.",
+            "Security fix language, bug-class patterns, release windows, and repeatedly modified modules are summarized.",
+            "Public CVEs and disclosures are collected when available and correlated to commits, releases, files, or left as explicit unknowns."
+          ]
+        },
+        {
+          "id": "bug-precedent-modeling",
+          "name": "Bug Precedent Modeling",
+          "goal": "Model previously fixed bugs, incomplete fixes, recurring root causes, risky modules, and the security invariants implied by patch history.",
+          "exit_gate": [
+            "Patch clusters are grouped by bug class, affected module, invariant, sink/source pattern, and release or disclosure context.",
+            "Problematic modules are ranked by recurrence, severity, source/sink proximity, ownership churn, complexity, and incomplete-test signals.",
+            "Disclosures are mapped to patch evidence, affected versions, fixed versions, changed files, and any unresolved correlation gaps.",
+            "Bug variant hypotheses are generated from each credible bug precedent and added to the bug-variants ledger."
+          ]
+        },
+        {
+          "id": "patch-diff-analysis",
+          "name": "Root Cause Diff Analysis",
+          "goal": "Systematically inspect patch diffs and adjacent history to infer root causes, variant templates, fixed invariants, and sibling search strategies.",
+          "exit_gate": [
+            "Reviewed patch commits are marked partial or complete with changed files, inferred bug, root cause, fixed invariant, variant template, and remaining questions.",
+            "Relevant pre-patch and post-patch code paths, sources, sinks, guards, and tests are compared.",
+            "Bug-variant ledger items are updated with source patch, target modules or symbols, search strategy, expected source/sink shape, confidence, and proofing requirements."
+          ]
+        },
+        {
+          "id": "variant-audit",
+          "name": "Bug Variant Audit",
+          "goal": "Actively audit bug-variant ledger items across sibling modules, alternate entry points, backports, release branches, and related source/sink paths.",
+          "exit_gate": [
+            "Each audited variant considers its relevant references, sources, sinks, guards, tests, branch or version context, and sibling code paths.",
+            "Variant items are marked partial or complete with disposition, evidence, negative evidence, and remaining blockers.",
+            "Promising variants are promoted to primitive or chain records with confidence and proofing plans."
+          ]
+        },
+        {
+          "id": "patch-proofing",
+          "name": "Patch Proofing",
+          "goal": "Verify inferred primitives through static analysis and verify viable chains through safe end-to-end PoVs against authorized versions or controlled fixtures.",
+          "exit_gate": [
+            "Primitive claims have static analysis, diff evidence, code traces, regression tests, or minimized reasoning that verifies the vulnerable behavior.",
+            "Chain claims have safe end-to-end PoVs or fixtures that demonstrate impact and distinguish vulnerable versus fixed behavior.",
+            "Disclosure correlations, affected-version claims, and residual uncertainty are explicit."
+          ]
+        }
+      ]
     },
     {
       "id": "binary-decompile",
