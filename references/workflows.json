@@ -125,6 +125,135 @@
       ]
     },
     {
+      "id": "source-code-uaf-audit",
+      "name": "Source Code UAF Audit Workflow",
+      "status": "implemented",
+      "aliases": [
+        "uaf",
+        "use-after-free",
+        "source-uaf",
+        "uaf-audit",
+        "source-code-use-after-free",
+        "lifetime-audit"
+      ],
+      "guide": "skills/cyberflow/references/workflows/source-code-uaf-audit.md",
+      "purpose": "Focused source code workflow for authorized use-after-free and lifetime audits, combining lifetime recon, ownership modeling, static and dynamic UAF analysis, sanitizer-backed fuzzing, variant ledgers, and safe proofing.",
+      "ledgers": [
+        {
+          "id": "lifetime-symbols",
+          "name": "Lifetime Symbol Ledger",
+          "item_type": "symbol",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks production symbols that allocate, release, borrow, dereference, invalidate, retain, refcount, dispatch callbacks, cross threads, or participate in FFI lifetime behavior."
+        },
+        {
+          "id": "lifetime-objects",
+          "name": "Lifetime Object Ledger",
+          "item_type": "object",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks object, resource, buffer, handle, arena, cache entry, task, session, iterator, callback, and FFI value families with their ownership and invalidation rules."
+        },
+        {
+          "id": "ownership-flows",
+          "name": "Ownership Flow Ledger",
+          "item_type": "flow",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks acquire, borrow, transfer, retain, release, invalidate, free, drop, and use paths that need lifetime reasoning."
+        },
+        {
+          "id": "uaf-candidates",
+          "name": "UAF Candidate Ledger",
+          "item_type": "candidate",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks active UAF hypotheses with affected object, attacker-controlled source, invalidator, stale use sink, confidence, evidence, and proof plan."
+        },
+        {
+          "id": "uaf-variants",
+          "name": "UAF Variant Ledger",
+          "item_type": "variant",
+          "states": [
+            "untouched",
+            "partial",
+            "complete"
+          ],
+          "description": "Tracks sibling and incomplete-fix hypotheses derived from UAF candidates, lifetime object families, ownership-flow patterns, and bug history."
+        }
+      ],
+      "phases": [
+        {
+          "id": "uaf-recon",
+          "name": "UAF Recon",
+          "goal": "Map source scope, runtime/language mix, build and sanitizer feasibility, allocation/release APIs, use sinks, lifetime drivers, history, and initial lifetime ledgers.",
+          "exit_gate": [
+            "Production source, non-production exclusions, runtime constraints, sanitizer/fuzzer feasibility, and proof limits are explicit.",
+            "Allocation, release, invalidation, ownership, refcount, callback, async, concurrency, and FFI lifetime surfaces are mapped.",
+            "Prior UAF, double free, refcount, lifetime, sanitizer, fuzzing, and crash history is summarized where available.",
+            "Lifetime symbol and object ledgers are seeded; ownership-flow, UAF candidate, and UAF variant ledgers exist."
+          ]
+        },
+        {
+          "id": "lifetime-modeling",
+          "name": "Lifetime Modeling",
+          "goal": "Model object lifetimes, ownership transfers, borrow rules, invalidators, use sinks, attacker-controlled ordering, concurrency, and core lifetime invariants.",
+          "exit_gate": [
+            "High-risk object families have creator, owner, borrower, transfer, release, invalidation, and post-release rules recorded.",
+            "Ownership-flow items represent auditable acquire/borrow/transfer/invalidate/free/drop/use paths.",
+            "Attacker-controlled sources that can influence lifetime order are linked to stale-use sinks and security invariants.",
+            "Ledger priorities are assigned from attacker influence, sink severity, history, custom allocator behavior, concurrency, and refcount complexity."
+          ]
+        },
+        {
+          "id": "uaf-analysis",
+          "name": "UAF Analysis",
+          "goal": "Audit lifetime paths through static review, static tooling, sanitizer-backed execution, fuzzing, and stress testing while tracking candidates honestly.",
+          "exit_gate": [
+            "Prioritized symbols, objects, and ownership flows have considered relevant references, sources, invalidators, stale-use sinks, guards, tests, and history.",
+            "Static-analysis leads, manual traces, sanitizer results, fuzz findings, stress findings, mitigations, and negative evidence are recorded.",
+            "Viable UAF hypotheses are represented in the UAF candidate ledger with affected object, source, invalidator, stale use, confidence, and proofing requirements.",
+            "Rejected or blocked paths include enough evidence to avoid repeating the same analysis."
+          ]
+        },
+        {
+          "id": "uaf-variant-audit",
+          "name": "UAF Variant Audit",
+          "goal": "Turn credible UAF candidates, object families, ownership patterns, and history into sibling variant hypotheses and audit them to disposition.",
+          "exit_gate": [
+            "Candidate-derived variant space is captured in the UAF variant ledger.",
+            "Each audited variant considers relevant references, sources, invalidators, stale-use sinks, branch or platform context, guards, tests, and history.",
+            "Variant items are marked partial or complete with disposition, evidence, negative evidence, blockers, and proof plan or closure rationale.",
+            "Promising variants are promoted to primitive or chain records only after the lifetime path and affected boundary are clear."
+          ]
+        },
+        {
+          "id": "uaf-proofing",
+          "name": "UAF Proofing",
+          "goal": "Verify UAF primitives through static proof packets or sanitizer-backed reproducers and verify chains through safe end-to-end PoVs inside authorization.",
+          "exit_gate": [
+            "Primitive claims have source traces, static analysis, sanitizer logs, minimized repro inputs, harnesses, or tests that verify allocation/free/use ordering.",
+            "Chain claims have safe end-to-end PoVs or fixtures with setup, inputs, commands, expected output, cleanup, and fixed-or-guarded behavior comparison.",
+            "Proofing avoids exploit grooming, allocator bypass, post-crash control-flow work, and reliability engineering unless separately authorized.",
+            "Ledgers are reconciled with final states, evidence links, rejected variants, unresolved risk, and exact handoff next actions."
+          ]
+        }
+      ]
+    },
+    {
       "id": "source-code-audit-patch",
       "name": "Source Code Audit Patch Workflow",
       "status": "implemented",
