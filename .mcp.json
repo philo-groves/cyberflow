@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "cyberflow": {
+      "command": "python3",
+      "args": [
+        "scripts/cyberflow_mcp.py"
+      ]
+    }
+  }
+}

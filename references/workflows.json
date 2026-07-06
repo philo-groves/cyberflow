@@ -1,0 +1,102 @@
+{
+  "default_workflow": "general",
+  "workflows": [
+    {
+      "id": "general",
+      "name": "General Cyber Research Workflow",
+      "status": "implemented",
+      "aliases": [
+        "default",
+        "general-workflow"
+      ],
+      "guide": "skills/cyberflow/references/workflows/general.md",
+      "purpose": "Default four-phase workflow for authorized cyber research when the target type or deeper workflow has not been selected.",
+      "phases": [
+        {
+          "id": "recon",
+          "name": "Recon",
+          "goal": "Build a thorough understanding of the authorized system, scope, assets, entry points, trust boundaries, controls, and observability before forming claims.",
+          "exit_gate": [
+            "Authorized scope and proof limits are explicit.",
+            "Primary assets, actors, inputs, outputs, environments, and trust boundaries are mapped.",
+            "Relevant code, docs, configs, logs, deployed surfaces, and prior findings have been inventoried.",
+            "Unknowns that would invalidate later reasoning are captured as blockers or open questions."
+          ]
+        },
+        {
+          "id": "modeling",
+          "name": "Modeling",
+          "goal": "Turn recon into architecture and threat models that expose invariants, boundaries, attacker capabilities, and high-value paths.",
+          "exit_gate": [
+            "Architecture model captures data flow, control flow, identity, storage, and deployment boundaries.",
+            "Threat model names attacker positions, protected assets, assumptions, and security invariants.",
+            "Candidate primitives or chain surfaces are tied to specific boundaries and evidence needs."
+          ]
+        },
+        {
+          "id": "analysis",
+          "name": "Analysis",
+          "goal": "Perform active vulnerability reasoning and research against the modeled system while keeping hypotheses evidence-bound.",
+          "exit_gate": [
+            "Hypotheses have concrete source-to-sink paths, violated invariants, or chain edges.",
+            "Mitigations and negative evidence are recorded alongside supporting evidence.",
+            "Candidate primitives and chains have a proofing plan or are explicitly deprioritized."
+          ]
+        },
+        {
+          "id": "proofing",
+          "name": "Proofing",
+          "goal": "Verify chains and primitives with safe, reproducible proof artifacts: end-to-end PoV executables for chains or static analysis for primitives.",
+          "exit_gate": [
+            "Proof actions stay inside authorization and avoid unnecessary destructive effects.",
+            "Chains have reproducible end-to-end PoV commands, inputs, expected outputs, and cleanup notes.",
+            "Primitives have static analysis, trace evidence, or minimized reasoning that verifies the security-relevant behavior.",
+            "Residual risk, assumptions, and unproven links are clearly marked."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "source-code-audit-deep",
+      "name": "Source Code Audit Deep Workflow",
+      "status": "planned",
+      "purpose": "Deep source audit flow to be defined in a future workflow guide."
+    },
+    {
+      "id": "source-code-audit-patch",
+      "name": "Source Code Audit Patch Workflow",
+      "status": "planned",
+      "purpose": "Patch-focused source audit flow to be defined in a future workflow guide."
+    },
+    {
+      "id": "binary-decompile",
+      "name": "Binary Decompile Workflow",
+      "status": "planned",
+      "purpose": "Binary decompilation research flow to be defined in a future workflow guide."
+    },
+    {
+      "id": "binary-patch-diff",
+      "name": "Binary Patch Diff Workflow",
+      "status": "planned",
+      "purpose": "Binary patch-diff research flow to be defined in a future workflow guide."
+    },
+    {
+      "id": "webapp-form-audit",
+      "name": "Webapp Form Audit Workflow",
+      "status": "planned",
+      "purpose": "Web application form audit flow to be defined in a future workflow guide."
+    },
+    {
+      "id": "webapp-bac-audit",
+      "name": "Webapp BAC Audit Workflow",
+      "status": "planned",
+      "purpose": "Web application broken access control audit flow to be defined in a future workflow guide."
+    },
+    {
+      "id": "dynamic",
+      "name": "Dynamic Workflow",
+      "status": "planned",
+      "purpose": "Dynamic target-driven flow to be defined in a future workflow guide."
+    }
+  ]
+}
