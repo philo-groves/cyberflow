@@ -1,13 +1,13 @@
 {
   "name": "cyberflow",
-  "version": "0.1.0+codex.20260707124919",
+  "version": "0.2.0+codex.20260710014026",
   "author": {
     "name": "Philo Groves"
   },
   "license": "MIT",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
-  "description": "Lightweight cyber research workflow planning, phase tracking, and audit ledgers for Codex TAC members.",
+  "description": "Revision-safe cyber research workflow planning, gate tracking, corrections, and audit ledgers for Codex TAC members.",
   "keywords": [
     "codex",
     "cyber",
@@ -43,7 +43,7 @@
   "interface": {
     "displayName": "Cyberflow",
     "shortDescription": "Plan and track TAC cyber research flows.",
-    "longDescription": "Cyberflow provides a compact Codex skill and reusable MCP tools for planning, tracking, ledger management, and reporting authorized cyber research workflows across recon, modeling, analysis, and proofing phases.",
+    "longDescription": "Cyberflow provides a compact Codex skill and revision-safe MCP tools for planning, gate tracking, exact corrections, ledger management, and reporting across authorized cyber research workflows.",
     "developerName": "Philo Groves",
     "category": "Security",
     "capabilities": [
@@ -54,7 +54,8 @@
     "defaultPrompt": [
       "Use Cyberflow to plan this authorized research workflow.",
       "Use Cyberflow to create a phase-tracked vulnerability research flow.",
-      "Use Cyberflow to summarize gates, blockers, and proofing readiness."
+      "Read the current Cyberflow revision before updating or correcting flow state.",
+      "Use Cyberflow to summarize gate dispositions, blockers, handoff state, and proofing readiness."
     ],
     "brandColor": "#0F766E",
     "screenshots": []

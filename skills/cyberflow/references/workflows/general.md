@@ -13,6 +13,8 @@ Use this guide for the default Cyberflow workflow. It is intentionally broad: st
 - Prefer compact phase updates over long narratives. The flow should help future Codex turns recover context quickly.
 - Record secrets only as redacted identifiers, claims, key IDs, timestamps, scopes, or hashes.
 - If Cybermem is available in another session, durable research memory can reference Cyberflow artifacts, but Cyberflow should remain useful on its own.
+- Read the current packet revision with `cyberflow_get` before mutations. Reconcile revision conflicts instead of overwriting newer flow state.
+- Dispose each gate item as satisfied, waived, or blocked. Waivers require a rationale and decision record; unresolved blockers prevent advancement.
 
 ## Phase 1: Recon
 
@@ -94,12 +96,14 @@ Use these record kinds consistently across phases:
 - `architecture`: components, data flow, control flow, or identity flow.
 - `threat_model`: attacker position, asset, boundary, invariant, or abuse case.
 - `hypothesis`: testable vulnerability idea.
-- `primitive`: verified chainable behavior or source-to-sink property.
-- `chain`: impact path composed of primitives and assumptions.
+- `primitive`: transient proof/flow state for a verified chainable behavior; when Cybermem is available, reference the durable Cybermem primitive.
+- `chain`: transient proof/flow state for an impact path; when Cybermem is available, reference the durable Cybermem chain.
 - `evidence`: file, log, trace, request, transcript, screenshot, test result, or static finding.
 - `pov`: proof executable, harness, test, command sequence, or static proof packet.
 - `decision`: prioritization, parked path, rejected hypothesis, or scope choice.
 - `blocker`: missing access, unclear scope, uncontrolled proof action, missing environment, or unknown dependency.
+
+Use `cybermem_node_id` and `cybermem_revision` on flow records to point at durable knowledge. Keep the full durable claim in Cybermem and the active proof obligation, decision, blocker, or next action in Cyberflow.
 
 ## Handoff Shape
 

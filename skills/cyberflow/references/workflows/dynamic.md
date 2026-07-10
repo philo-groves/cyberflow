@@ -52,6 +52,8 @@ Design custom phases:
 - Decide what should be done before moving to the next phase.
 - Decide what evidence or artifacts each phase should produce.
 
+Pass these definitions as `custom_phases` when calling `cyberflow_start`. If the design changes, call `cyberflow_get`, then use revision-guarded `cyberflow_correct` with target `flow` and the exact replacement phase list. Cyberflow preserves matching phase state and rejects removal of a phase still referenced by records.
+
 Decide ledger use:
 
 - No ledger: use for small linear tasks where coverage is obvious.

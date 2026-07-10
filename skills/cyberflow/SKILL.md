@@ -5,7 +5,7 @@ description: Use Cyberflow to plan and track authorized cyber research workflows
 
 # Cyberflow
 
-Use Cyberflow to keep authorized cyber research aligned across long Codex turns. Cyberflow is a lightweight planning and tracking layer: it organizes scope, phases, hypotheses, evidence, blockers, and proof readiness. It is expected to pair well with Cybermem when that plugin is available, but it must remain useful without Cybermem.
+Use Cyberflow to keep authorized cyber research aligned across long Codex turns. Cyberflow is a lightweight planning and tracking layer: it organizes scope, phases, hypotheses, evidence, blockers, and proof readiness. Cyberflow owns transient orchestration state; Cybermem owns durable reusable system knowledge when that plugin is available. Cyberflow must remain useful without Cybermem.
 
 ## Operating Rules
 
@@ -36,13 +36,26 @@ When a planned workflow is requested, use Dynamic if the task does not fit Gener
 Use the Cyberflow MCP tools when available. They are intentionally workflow-agnostic and should be reused across workflow types by passing `workflow_id`, `phase_id`, and `workspace`.
 
 - `cyberflow_workflow`: List workflows or show a selected workflow and guide path.
+- `cyberflow_get`: Read a flow packet's current revision, gates, record IDs, Cybermem references, and ledger summaries.
 - `cyberflow_start`: Create a workspace flow packet for a selected workflow.
-- `cyberflow_update`: Update phase status, notes, findings, evidence, blockers, decisions, or next actions.
-- `cyberflow_record`: Add reusable records such as scope, architecture, threat model, hypothesis, primitive, chain, evidence, PoV, decision, or blocker.
-- `cyberflow_ledger`: Manage reusable item ledgers such as the deep source workflow's `production-symbols` ledger with `untouched`, `partial`, and `complete` states.
-- `cyberflow_report`: Summarize phase gates, blockers, proofing readiness, and handoff context.
+- `cyberflow_update`: Revision-guarded additive phase updates, gate dispositions, status changes, and advancement.
+- `cyberflow_record`: Revision-guarded transient flow records, including optional references to durable Cybermem nodes.
+- `cyberflow_correct`: Revision-guarded exact correction or removal of flow, phase, and record state.
+- `cyberflow_ledger`: Read, additively upsert, exactly correct, or delete ledger items.
+- `cyberflow_report`: Produce distinct status, gate, handoff, or proofing reports.
 
 If MCP tools are unavailable, manually maintain the same packet shape in `tmp/cyberflow/<case-id>/flow.md`.
+
+## V2 Mutation Discipline
+
+- Call `cyberflow_get` before a mutation and pass its `revision` as `expected_revision`.
+- If a revision conflict occurs, read the packet again and reconcile instead of overwriting newer flow state.
+- Use `cyberflow_update` and ledger `upsert` for additive progress.
+- Use `cyberflow_correct` for exact replacement or removal. Empty arrays clear collections.
+- Use ledger `correct` or `delete` for exact ledger corrections.
+- V1 packets are read through the v2 compatibility layer and persist as v2 on their next successful mutation.
+
+Gate items use `pending`, `satisfied`, `waived`, or `blocked`. A waived gate requires both a rationale and a decision ID. A phase cannot be completed or advanced while a gate is pending/blocked or the phase has unresolved blockers. Use `gate_updates` to record dispositions and evidence references.
 
 ## General Workflow
 
@@ -53,7 +66,7 @@ Use `references/workflows/general.md` for the default workflow. Its four phases 
 - **Analysis**: Actively reason about vulnerabilities, primitives, chains, mitigations, confidence, and negative evidence.
 - **Proofing**: Verify chains with end-to-end PoV executables or command sequences, and verify primitives with static analysis, traces, tests, or minimized reasoning.
 
-Before moving to a later phase, check the previous phase gate and either satisfy it or record the reason for carrying risk forward.
+Before moving to a later phase, satisfy every gate or explicitly waive it with a rationale and decision record, then clear or resolve phase blockers. Cyberflow enforces this on completion and advancement.
 
 ## Deep Source Code Audit Workflow
 
@@ -139,6 +152,12 @@ Use `references/workflows/dynamic.md` when no named workflow fits. This workflow
 - Review and handoff guidance for switching to a targeted workflow later if one becomes appropriate.
 
 Use ledgers only when coverage matters. Simple linear work can use records and phase updates without a ledger.
+
+Pass `custom_phases` to `cyberflow_start` for a Dynamic flow. Use `cyberflow_correct` with target `flow` to add, remove, rename, or reorder Dynamic phases later; phase removal is rejected while records still reference that phase.
+
+## Cybermem Boundary
+
+Keep phase state, proof obligations, decisions, blockers, next actions, and coverage ledgers in Cyberflow. When a primitive, chain, source, sink, invariant, mitigation, bug history item, asset, or trajectory becomes reusable beyond the active flow, save or correct it in Cybermem and record its node ID and revision in Cyberflow using `cybermem_node_id` and `cybermem_revision`. Do not maintain competing durable copies in both systems. When Cybermem is unavailable, Cyberflow records may carry the necessary standalone context.
 
 ## Output Discipline
 
